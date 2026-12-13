@@ -40,3 +40,4 @@ function kyuSay(t) { try { var k = window.KyuppoBrand; if (k && k.say) k.say(t);
 - キットを直せば全部のゲームに反映（CSS は `?v=` でキットの版を付けて読む）。
 - 確かめ：`python3 tests/test_kit.py`
 - ゲームのテストでは `tools/kyuppo_kit_pw.py` を `tests/` に置き、`install()` すると、キットの URL を手元のファイルで返す（`KYUPPO_KIT=off` で「読めない」状態にする）。
+- 組み込みの確かめ（帯・刻印・?tutorial=1・一言・キットなし）は `tools/kit_game_test_template.py` の `__CFG__` にゲームごとの設定を入れて、各ゲームの `tests/test_kyuppo_kit.py` にする（例：iro-kasane・tenohira-meiro）。

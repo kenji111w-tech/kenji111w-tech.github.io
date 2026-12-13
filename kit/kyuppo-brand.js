@@ -92,6 +92,7 @@
     } else if (slot) {
       ui.bar = makeBar(true);
       slot.innerHTML = '';
+      slot.removeAttribute('aria-hidden');
       slot.appendChild(ui.bar);
       slot.classList.add('kyb-slot-filled');
     } else {
