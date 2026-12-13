@@ -1,7 +1,7 @@
 // 自動生成：tools/build_catalog.py（catalog.json と同じ内容）。直接は書きかえない
 window.KYUPPO_CATALOG = {
  "version": 1,
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "site": {
   "name": "キュッポ工房",
   "nameEn": "KYUPPO WORKS",
@@ -128,6 +128,19 @@ window.KYUPPO_CATALOG = {
    "howto": "前の言葉の 最後の文字から、縛りに合う言葉を 入れる",
    "url": "https://kenji111w-tech.github.io/kotoba-tsunagi/",
    "image": "img/games/kotoba-tsunagi.webp"
+  },
+  {
+   "id": "kyuppo-ofuro",
+   "name": "キュッポのおふろ",
+   "genres": [
+    "暇つぶし",
+    "パズル"
+   ],
+   "label": "暇つぶし・物理パズル",
+   "desc": "おふろのおもちゃを湯ぶねに落として、ぷかぷか浮かべる物理パズル。同じ3つで あわになって消える。",
+   "howto": "指で左右に動かして、はなすと ぽちゃん。お湯があふれたら おしまい",
+   "url": "https://kenji111w-tech.github.io/kyuppo-ofuro/",
+   "image": "img/games/kyuppo-ofuro.webp"
   },
   {
    "id": "puchi-ikusei",
