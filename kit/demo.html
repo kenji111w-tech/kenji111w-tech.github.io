@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>キュッポ工房キット 見本</title>
+<meta name="kyuppo-game" content="kit-demo">
+<style>body{margin:0;font-family:sans-serif;background:#f3eee2;color:#222}main{padding:12px}button{font:inherit;padding:10px 14px;margin:4px}#play{background:#333;color:#fff;height:200px;display:flex;align-items:center;justify-content:center}</style>
+</head><body>
+<main>
+<div id="other-games-slot"></div>
+<h1>キット見本</h1>
+<p>このページは <code>kyuppo-brand.js</code> の見本と確かめ用です。</p>
+<button id="say">キュッポの一言</button><button id="toggle">遊ぶ画面を出す／消す</button>
+<div id="howto" hidden><b>遊び方</b>：見本です。</div>
+<section id="play" data-kyuppo-play hidden>ゲーム中（右下の刻印は隠れる）</section>
+</main>
+<script>
+(function () {
+  var K = window.KyuppoBrand = window.KyuppoBrand || {};
+  window.tutorialCalls = 0;
+  K.onTutorial = function () { window.tutorialCalls++; document.getElementById('howto').hidden = false; };
+  function say(t) { var k = window.KyuppoBrand; if (k && k.say) k.say(t); }
+  document.getElementById('say').onclick = function () { say('こんにちは、キュッポだよ'); };
+  document.getElementById('toggle').onclick = function () { var p = document.getElementById('play'); p.hidden = !p.hidden; };
+})();
+</script>
+<script src="kyuppo-brand.js" defer></script>
+</body></html>

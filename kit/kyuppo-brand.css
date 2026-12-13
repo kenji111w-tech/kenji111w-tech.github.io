@@ -1,0 +1,32 @@
+/* キュッポ工房 ブランドキット（kyuppo-brand.js が読みこむ）。名前はすべて kyb- で始まるので、ゲームの CSS とぶつからない */
+.kyb-bar,.kyb-say,.kyb-stamp{box-sizing:border-box;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif;line-height:1.2;-webkit-text-size-adjust:100%;letter-spacing:0}
+.kyb-bar *,.kyb-say *,.kyb-stamp *{box-sizing:border-box}
+
+/* ===== 上の帯 ===== */
+.kyb-bar{display:flex;align-items:center;gap:8px;background:#17151F;color:#F5C21B;padding:5px 6px 5px 8px;min-height:42px;text-align:left}
+.kyb-in-slot{width:100%;border-radius:12px;margin:0}
+.kyb-top{position:fixed;left:0;right:0;top:0;z-index:2147482000;padding-top:calc(5px + env(safe-area-inset-top));padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));box-shadow:0 2px 8px #0005}
+html.kyb-has-top body{padding-top:calc(42px + env(safe-area-inset-top))}
+html.kyb-has-top.kyb-playing .kyb-top{display:none}
+html.kyb-has-top.kyb-playing body{padding-top:0}
+.kyb-brand{display:flex;align-items:center;gap:7px;min-width:0;flex:1}
+.kyb-mark{width:28px;height:28px;flex:none;display:block}
+.kyb-name{font-weight:900;font-size:14px;white-space:nowrap;color:#F5C21B}
+a.kyb-other{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 13px;border-radius:999px;background:#F5C21B;color:#17151F !important;font-weight:900;font-size:13px;text-decoration:none !important;white-space:nowrap;box-shadow:0 2px 0 #b88f0c;-webkit-tap-highlight-color:transparent;border:0}
+a.kyb-other:active{transform:translateY(1px);box-shadow:0 1px 0 #b88f0c}
+a.kyb-other:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* ===== 右下の刻印（さわれない・ゲーム中は隠す） ===== */
+.kyb-stamp{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:30px;height:30px;z-index:2147481000;pointer-events:none;opacity:.8;transition:opacity .25s;filter:drop-shadow(0 1px 3px #0006)}
+.kyb-stamp img{width:100%;height:100%;display:block}
+.kyb-stamp.kyb-hide{opacity:0}
+
+/* ===== キュッポの一言 ===== */
+.kyb-say{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(46px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:flex-end;gap:4px;max-width:min(300px,calc(100vw - 20px));pointer-events:none;opacity:0;transform:translateY(8px) scale(.96);transform-origin:right bottom;transition:opacity .22s,transform .22s;flex-direction:row-reverse}
+.kyb-say.kyb-top-pos{bottom:auto;top:calc(56px + env(safe-area-inset-top));align-items:flex-start;transform-origin:right top}
+.kyb-say.kyb-show{opacity:1;transform:none}
+.kyb-face{width:40px;height:40px;flex:none;display:block;filter:drop-shadow(0 1px 2px #0005)}
+.kyb-say-text{position:relative;background:#FFFBF2;color:#3a2a1e;border:2px solid #F5C21B;border-radius:14px;padding:7px 11px;font-size:14px;font-weight:800;line-height:1.45;box-shadow:0 3px 10px #0004;word-break:normal;overflow-wrap:anywhere}
+.kyb-say-text::after{content:"";position:absolute;right:-8px;bottom:10px;border:6px solid transparent;border-left:8px solid #F5C21B}
+.kyb-top-pos .kyb-say-text::after{bottom:auto;top:12px}
+@media (prefers-reduced-motion:reduce){.kyb-say,.kyb-stamp{transition:none}}

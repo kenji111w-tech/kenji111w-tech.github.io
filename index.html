@@ -65,6 +65,8 @@ a{color:inherit}
 .card{display:flex;gap:12px;background:var(--ink2);border:1px solid var(--line);border-radius:18px;padding:11px;min-width:0}
 .card[hidden]{display:none}
 .card.feat{border-color:var(--kyu);box-shadow:0 0 0 1px var(--kyu) inset}
+.card.now{border-color:#fff;box-shadow:0 0 0 2px #fff inset}
+.cat .nowtag{display:inline-block;background:#fff;color:var(--ink);border-radius:5px;padding:0 6px;margin-right:6px;letter-spacing:.04em}
 .th{flex:none;width:clamp(88px,27vw,112px);aspect-ratio:2/3;border-radius:11px;overflow:hidden;background:#000;display:block;border:1px solid #ffffff14;align-self:flex-start}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
 .body{min-width:0;flex:1;display:flex;flex-direction:column}
@@ -153,6 +155,7 @@ footer p{max-width:560px;margin-top:6px}
     var genres = [ALL].concat(cat.genres || []);
     var params = new URLSearchParams(location.search);
     var current = params.get('genre');
+    var from = params.get('from');
     if (genres.indexOf(current) < 0) current = ALL;
 
     genres.forEach(function (g) {
@@ -166,7 +169,8 @@ footer p{max-width:560px;margin-top:6px}
 
     cat.games.forEach(function (g) {
       var href = tutorialUrl(g.url, param);
-      var card = el('article', 'card' + (g.badge ? ' feat' : ''));
+      var isNow = !!from && g.id === from;
+      var card = el('article', 'card' + (g.badge ? ' feat' : '') + (isNow ? ' now' : ''));
       card.dataset.id = g.id;
       card.dataset.genres = g.genres.join(',');
 
@@ -180,6 +184,7 @@ footer p{max-width:560px;margin-top:6px}
 
       var body = el('div', 'body');
       var c = el('div', 'cat');
+      if (isNow) c.appendChild(el('span', 'nowtag', 'いま遊んでいるゲーム'));
       if (g.badge) c.appendChild(el('span', 'badge', g.badge));
       c.appendChild(el('span', 'lb', g.label || g.genres.join('・')));
       body.appendChild(c);
