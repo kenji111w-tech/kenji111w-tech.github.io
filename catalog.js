@@ -143,6 +143,19 @@ window.KYUPPO_CATALOG = {
    "image": "img/games/kyuppo-ofuro.webp"
   },
   {
+   "id": "tsumitsumi-kyuppo",
+   "name": "つみつみキュッポ",
+   "genres": [
+    "暇つぶし",
+    "パズル"
+   ],
+   "label": "暇つぶし・バランス物理",
+   "desc": "いろいろな形のキュッポを、ゆっくりかたむく台に積むバランス物理パズル。どこに・どの向きで のせるかが勝負。",
+   "howto": "なぞって動かし、タップで45°回して、はなすと落ちる。1個でも落ちたら おしまい",
+   "url": "https://kenji111w-tech.github.io/tsumitsumi-kyuppo/",
+   "image": "img/games/tsumitsumi-kyuppo.webp"
+  },
+  {
    "id": "puchi-ikusei",
    "name": "竜の巣",
    "genres": [
