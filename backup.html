@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>記録のひきつぎ — キュッポ工房 KYUPPO WORKS</title>
+<meta name="description" content="キュッポ工房のゲームの記録をコードにして、ほかの開き方（Safari・ホーム画面のアイコン）や ほかの端末へ うつせます。">
+<meta name="theme-color" content="#17151F">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0E0D13;--ink:#17151F;--ink2:#221F2E;--line:#3A3548;--kyu:#F5C21B;--paper:#F6F1E7;--shu:#C8322B;--sub:#b9b3cc;--mute:#8f8aa3;--ok:#7fd49a}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:#eeeaf6;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif;line-height:1.6;min-height:100vh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+a{color:var(--kyu)}
+.wrap{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px 0}
+#other-games-slot{min-height:42px}
+h1{font-size:23px;font-weight:900;margin:18px 2px 4px;letter-spacing:.02em}
+.lead{font-size:13.5px;color:var(--sub);margin:0 2px 6px}
+.back{display:inline-block;font-size:13px;font-weight:800;margin:2px 2px 8px}
+.env{font-size:12.5px;font-weight:800;border-radius:10px;padding:8px 11px;margin:10px 0 4px;background:#ffffff0d;border:1px solid var(--line)}
+.env.warn{background:#C8322B22;border-color:var(--shu);color:#ffd9d6}
+.env.good{color:var(--ok)}
+section.box{background:var(--ink2);border:1px solid var(--line);border-radius:18px;padding:15px 14px;margin-top:14px}
+section.box h2{font-size:18px;font-weight:900;display:flex;align-items:center;gap:8px}
+section.box h2 .no{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:var(--kyu);color:var(--ink);font-size:14px}
+.desc{font-size:12.5px;color:var(--sub);margin-top:5px}
+.btn{font:inherit;font-size:15px;font-weight:900;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--kyu);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #b88f0c;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #b88f0c}
+.btn.sub{background:transparent;color:var(--kyu);border:1.5px solid var(--kyu);box-shadow:none;font-size:14px;min-height:42px}
+.btn.red{background:var(--shu);color:#fff;box-shadow:0 3px 0 #8a211c}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;align-items:center}
+textarea{display:block;width:100%;margin-top:10px;min-height:92px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#17151F;background:var(--paper);border:2px solid #d9cfbb;border-radius:10px;padding:8px 9px;resize:vertical;word-break:break-all}
+textarea:focus{outline:3px solid var(--kyu);outline-offset:1px}
+.games{list-style:none;margin-top:10px;display:grid;gap:6px}
+.games li{background:#ffffff0a;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.45}
+.games li b{font-weight:900}
+.games li .st{display:block;font-size:11.5px;color:var(--sub)}
+.games li .st.chg{color:#ffd27a}
+.msg{font-size:13px;font-weight:800;margin-top:10px;border-radius:10px;padding:8px 11px}
+.msg.err{background:#C8322B26;color:#ffd9d6;border:1px solid var(--shu)}
+.msg.ok{background:#7fd49a1f;color:var(--ok);border:1px solid #7fd49a77}
+.msg[hidden],.games[hidden],[hidden]{display:none !important}
+.note{font-size:12.5px;color:#e6e1f2;background:#F5C21B14;border:1px solid #F5C21B55;border-radius:12px;padding:9px 11px;margin-top:14px}
+.note b{color:var(--kyu)}
+.tips{margin-top:8px;display:grid;gap:9px}
+.tip{font-size:13px;background:#ffffff08;border-radius:10px;padding:9px 11px}
+.tip b{display:block;font-size:14px;font-weight:900;color:#fff;margin-bottom:2px}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+footer{margin-top:26px;color:var(--mute);font-size:11.5px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="other-games-slot"></div>
+  <h1>記録のひきつぎ</h1>
+  <p class="lead">キュッポ工房のゲームの記録を「コード」にして、ほかの開き方（Safari ⇔ ホーム画面のアイコン）や、ほかの端末へ うつせます。</p>
+  <a class="back" id="back" href="./" hidden></a>
+  <p class="env" id="env" role="status"></p>
+
+  <section class="box" id="outBox">
+    <h2><span class="no">1</span>コードを出す</h2>
+    <p class="desc">いま開いている この画面に入っている記録を、ぜんぶ まとめて コードにします。</p>
+    <div class="row"><button class="btn" id="outBtn" type="button">コードを出す</button></div>
+    <ul class="games" id="outList" hidden></ul>
+    <p class="msg err" id="outErr" hidden></p>
+    <div id="outRes" hidden>
+      <textarea id="outCode" readonly aria-label="記録のコード"></textarea>
+      <div class="row">
+        <button class="btn" id="copyBtn" type="button">コピー</button>
+        <button class="btn sub" id="saveBtn" type="button">ファイルで保存</button>
+      </div>
+      <p class="msg ok" id="outOk" hidden></p>
+      <p class="desc">コピーしたら、うつしたい先（ホーム画面のアイコン・ほかの端末など）で このページを開いて「2 コードを入れる」に はりつけます。メモやメールに はっておくと、記録の控えになります。</p>
+    </div>
+  </section>
+
+  <section class="box" id="inBox">
+    <h2><span class="no">2</span>コードを入れる</h2>
+    <p class="desc">コードを はりつけるか、保存したファイルを えらびます。入れる前に、どのゲームの記録か 確かめられます。</p>
+    <textarea id="inCode" placeholder="KW1: で始まるコードを ここに はりつけ" aria-label="入れるコード" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn" id="checkBtn" type="button">中身を見る</button>
+      <label class="btn sub file">ファイルから読む<input type="file" id="inFile" accept=".txt,.json,text/plain,application/json"></label>
+    </div>
+    <p class="msg err" id="inErr" role="alert" hidden></p>
+    <div id="preview" hidden>
+      <p class="desc" id="pvHead"></p>
+      <ul class="games" id="pvList"></ul>
+      <p class="desc">ゲームごとに、この画面の記録が コードの記録に 置きかわります（コードに無いゲームは そのまま）。入れる前の記録は 1回分 とっておくので「元に戻す」で もどせます。ゲームを べつのタブで開いているときは、先に とじてください。</p>
+      <div class="row">
+        <button class="btn red" id="applyBtn" type="button">この記録を入れる</button>
+        <button class="btn sub" id="cancelBtn" type="button">やめる</button>
+      </div>
+    </div>
+    <p class="msg ok" id="inOk" hidden></p>
+    <div id="undoBox" hidden>
+      <p class="desc" id="undoText"></p>
+      <div class="row"><button class="btn sub" id="undoBtn" type="button">元に戻す</button></div>
+    </div>
+  </section>
+
+  <p class="note"><b>キュッポケのカレンダーの予定は うつしません。</b>個人の予定なので、その端末の中だけに残します（コードにも入りません。入れるときも 今のカレンダーは そのままです）。勉強アプリ（RPG・学校）の記録も このコードには入りません。</p>
+
+  <section class="box" id="howBox">
+    <h2>iPhone で 記録が消えたように見えるとき</h2>
+    <div class="tips">
+      <div class="tip"><b>Safari と ホーム画面のアイコンは、記録が別々</b>同じゲームでも、Safari で開いたときと ホーム画面に追加したアイコンから開いたときでは、記録の置き場所が ちがいます。Safari で「コードを出す」→ アイコンから開いて「コードを入れる」で うつせます。</div>
+      <div class="tip"><b>プライベートモードでは 記録が残りません</b>Safari のプライベートでは、タブを とじると記録が消えます。ふつうのタブで遊んでください。</div>
+      <div class="tip"><b>アプリの中のブラウザ（LINE・Instagram・Claude などのアプリの中）</b>アプリの中で開いたページは、Safari とは記録が別で、消えやすいこともあります。メニューの「Safari で開く」を使ってください。うつしたいときは、アプリの中でコードを出して、Safari で入れます。</div>
+      <div class="tip"><b>いちばん 記録が残りやすい遊び方</b>Safari で開いて、共有ボタン →「ホーム画面に追加」。そのアイコンから遊ぶと、記録が残りやすくなります。ときどき「コードを出す」で控えを とっておくと安心です。</div>
+    </div>
+  </section>
+
+  <footer>キュッポ工房 KYUPPO WORKS ・ <a href="./">ゲームの一覧へ</a><br>コードは この端末の中だけで作ります。どこにも送りません。</footer>
+</div>
+
+<script src="catalog.js"></script>
+<script>window.KyuppoBrand = { noStamp: true };</script>
+<script src="kit/kyuppo-brand.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var K = window.KyuppoBrand, R = K && K.records;
+  var cat = window.KYUPPO_CATALOG || { games: [] };
+  function show(e, on) { e.hidden = !on; }
+  function msg(e, text) { e.textContent = text || ''; show(e, !!text); }
+  function li(title, sub, chg) {
+    var l = document.createElement('li'), b = document.createElement('b'); b.textContent = title; l.appendChild(b);
+    if (sub) { var s = document.createElement('span'); s.className = 'st' + (chg ? ' chg' : ''); s.textContent = sub; l.appendChild(s); }
+    return l;
+  }
+  function size(n) { return n < 1000 ? n + ' 文字' : (Math.round(n / 100) / 10) + ' 千文字'; }
+  function when(iso) {
+    var d = new Date(iso); if (!iso || isNaN(d)) return '';
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  // もどるリンク（?from=<ゲームの id>）
+  try {
+    var from = new URLSearchParams(location.search).get('from');
+    var g = from && cat.games.filter(function (x) { return x.id === from; })[0];
+    if (g) { $('back').href = g.url; $('back').textContent = '← ' + g.name + ' にもどる'; show($('back'), true); }
+  } catch (e) {}
+
+  if (!R) {
+    msg($('env'), 'ページの部品が読みこめませんでした。電波のよいところで 開きなおしてください。');
+    $('env').className = 'env warn';
+    ['outBtn', 'checkBtn'].forEach(function (id) { $(id).disabled = true; });
+    return;
+  }
+
+  // いまの開き方
+  var risk = K.storageRisk();
+  var envT = {
+    '': ['この開き方では、記録は この画面の中に 保存されています。', 'env good'],
+    nostorage: ['この開き方では 記録を保存できません（プライベートモードなど）。Safari のふつうのタブで開いてください。', 'env warn'],
+    inapp: ['アプリの中のブラウザで開いているようです。ここの記録は Safari とは別です。', 'env warn']
+  }[risk];
+  msg($('env'), envT[0]); $('env').className = envT[1];
+
+  /* ---------- 1 コードを出す ---------- */
+  var outCode = '';
+  $('outBtn').onclick = function () {
+    msg($('outErr'), ''); show($('outRes'), false); msg($('outOk'), '');
+    var list = $('outList'); list.innerHTML = '';
+    var data = R.collect(), groups = R.group(data);
+    if (!groups.length) { msg($('outErr'), 'この開き方には、まだ キュッポ工房のゲームの記録が ありません。'); show(list, false); return; }
+    groups.forEach(function (x) { list.appendChild(li(x.game.name, '記録 ' + x.keys.length + ' こ（' + size(x.bytes) + '）')); });
+    show(list, true);
+    $('outBtn').disabled = true;
+    R.encode(data).then(function (code) {
+      outCode = code;
+      $('outCode').value = code;
+      show($('outRes'), true);
+    }, function () { msg($('outErr'), 'コードを作れませんでした。もう一度ためしてください。'); })
+      .then(function () { $('outBtn').disabled = false; });
+  };
+  $('copyBtn').onclick = function () {
+    var ta = $('outCode');
+    function done(ok) { msg($('outOk'), ok ? 'コピーしました（' + outCode.length + ' 文字）。' : 'コピーできませんでした。上の文字を長押しして コピーしてください。'); }
+    function legacy() { try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); done(document.execCommand('copy')); } catch (e) { done(false); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(outCode).then(function () { done(true); }, legacy);
+    else legacy();
+  };
+  $('saveBtn').onclick = function () {
+    var d = new Date(), ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    var text = 'キュッポ工房 記録のひきつぎコード（' + when(d.toISOString()) + '）\n' +
+      'https://kenji111w-tech.github.io/backup.html の「コードを入れる」で このファイルを えらぶか、下のコードを はりつけてください。\n\n' + outCode + '\n';
+    try {
+      var url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      var a = document.createElement('a'); a.href = url; a.download = 'kyuppo-kiroku-' + ymd + '.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      msg($('outOk'), 'ファイル（kyuppo-kiroku-' + ymd + '.txt）を保存しました。');
+    } catch (e) { msg($('outOk'), 'ファイルにできませんでした。「コピー」を使ってください。'); }
+  };
+
+  /* ---------- 2 コードを入れる ---------- */
+  var pending = null;
+  function resetIn() { pending = null; show($('preview'), false); msg($('inErr'), ''); }
+  function check() {
+    resetIn(); msg($('inOk'), '');
+    var text = $('inCode').value;
+    if (!text.trim()) { msg($('inErr'), 'コードを はりつけてください。'); return; }
+    $('checkBtn').disabled = true;
+    R.decode(text).then(function (r) {
+      pending = r;
+      var cur = R.collect(), groups = R.group(r.keys), list = $('pvList'); list.innerHTML = '';
+      groups.forEach(function (x) {
+        var has = x.keys.some(function (k) { return k in cur; });
+        var same = x.keys.every(function (k) { return cur[k] === r.keys[k]; });
+        var sub = '記録 ' + x.keys.length + ' こ ・ ' + (same ? 'この画面の記録と 同じ' : has ? 'この画面の記録は 置きかわります' : 'この画面には まだ記録なし');
+        var l = li(x.game.name, sub, has && !same); l.dataset.game = x.game.id; list.appendChild(l);
+      });
+      $('pvHead').textContent = (r.at ? when(r.at) + ' に出したコード。' : '') + '入る記録：' + groups.length + ' 本';
+      show($('preview'), true);
+    }, function (e) { msg($('inErr'), (e && e.code && e.message) || 'コードを読めませんでした。'); })
+      .then(function () { $('checkBtn').disabled = false; });
+  }
+  $('checkBtn').onclick = check;
+  $('inCode').addEventListener('input', resetIn);
+  $('inFile').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 8000000) { resetIn(); msg($('inErr'), 'ファイルが大きすぎます。保存したコードのファイルを えらんでください。'); return; }
+    var rd = new FileReader();
+    rd.onload = function () { $('inCode').value = String(rd.result || ''); check(); };
+    rd.onerror = function () { resetIn(); msg($('inErr'), 'ファイルを読めませんでした。'); };
+    rd.readAsText(f);
+    this.value = '';
+  };
+  $('cancelBtn').onclick = function () { resetIn(); };
+  $('applyBtn').onclick = function () {
+    if (!pending) return;
+    try {
+      var n = R.apply(pending.keys);
+      resetIn();
+      msg($('inOk'), '記録を入れました（' + n + ' こ）。ゲームを開きなおすと 反映されます。');
+    } catch (e) { msg($('inErr'), (e && e.message) || '入れられませんでした。'); }
+    paintUndo();
+  };
+  function paintUndo() {
+    var o = R.undoInfo();
+    show($('undoBox'), !!o);
+    if (o) $('undoText').textContent = (when(o.at) ? when(o.at) + ' に' : '前に') + 'コードを入れる前の記録に もどせます（1回分）。';
+  }
+  $('undoBtn').onclick = function () {
+    if (!confirm('コードを入れる前の記録に もどしますか？')) return;
+    var n = R.undo();
+    paintUndo();
+    msg($('inOk'), n ? '元に戻しました。ゲームを開きなおすと 反映されます。' : 'もどす記録が ありませんでした。');
+  };
+  paintUndo();
+})();
+</script>
+</body>
+</html>
