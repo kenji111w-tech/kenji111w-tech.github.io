@@ -122,6 +122,16 @@
       "image": "img/games/tsumitsumi-kyuppo.webp"
     },
     {
+      "id": "korokoro-gattai",
+      "name": "ころころ合体",
+      "genres": ["暇つぶし", "パズル"],
+      "label": "暇つぶし・ころがし物理パズル",
+      "desc": "ななめの盤に ころ玉を打ち出して、同じ色どうしを ぶつけて合体させる物理パズル。大きくして ポケットへ。お題をクリアしていく30ステージと、いしが どんどん落ちてくるエンドレス。",
+      "howto": "押して なぞって 向きと強さ、はなすと ころころ。赤い線まで たまる前に お題をクリア",
+      "url": "https://kenji111w-tech.github.io/korokoro-gattai/",
+      "image": "img/games/korokoro-gattai.webp"
+    },
+    {
       "id": "puchi-ikusei",
       "name": "竜の巣",
       "genres": ["やり込み"],
