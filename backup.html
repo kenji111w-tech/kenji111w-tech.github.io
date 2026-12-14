@@ -20,6 +20,9 @@ a{color:var(--kyu)}
 h1{font-size:23px;font-weight:900;margin:18px 2px 4px;letter-spacing:.02em}
 .lead{font-size:13.5px;color:var(--sub);margin:0 2px 6px}
 .back{display:inline-block;font-size:13px;font-weight:800;margin:2px 2px 8px}
+.icon-note{font-size:13.5px;font-weight:800;color:var(--ink);background:var(--kyu);border-radius:12px;padding:10px 12px;margin:8px 0 6px}
+.icon-sub{font-size:12.5px;color:var(--sub);margin:0 2px}
+.icon-sub b{color:#fff}
 .env{font-size:12.5px;font-weight:800;border-radius:10px;padding:8px 11px;margin:10px 0 4px;background:#ffffff0d;border:1px solid var(--line)}
 .env.warn{background:#C8322B22;border-color:var(--shu);color:#ffd9d6}
 .env.good{color:var(--ok)}
@@ -50,6 +53,9 @@ textarea:focus{outline:3px solid var(--kyu);outline-offset:1px}
 .tips{margin-top:8px;display:grid;gap:9px}
 .tip{font-size:13px;background:#ffffff08;border-radius:10px;padding:9px 11px}
 .tip b{display:block;font-size:14px;font-weight:900;color:#fff;margin-bottom:2px}
+.pick{display:block;font-size:12.5px;font-weight:900;color:#fff;margin-top:11px}
+select{display:block;width:100%;margin-top:5px;font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+select:focus-visible{outline:3px solid var(--kyu);outline-offset:1px}
 .file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 footer{margin-top:26px;color:var(--mute);font-size:11.5px;border-top:1px solid var(--line);padding-top:14px}
@@ -61,11 +67,15 @@ footer{margin-top:26px;color:var(--mute);font-size:11.5px;border-top:1px solid v
   <h1>記録のひきつぎ</h1>
   <p class="lead">キュッポ工房のゲームの記録を「コード」にして、ほかの開き方（Safari ⇔ ホーム画面のアイコン）や、ほかの端末へ うつせます。</p>
   <a class="back" id="back" href="./" hidden></a>
+  <p class="icon-note" id="iconNote">ホーム画面のアイコンごとに記録は別々に保存されます。同じゲームはいつも同じアイコンから開いてください。アイコンを変えるときは、ここでコードを出して、新しい方で入れてください</p>
+  <p class="icon-sub">ホーム画面のアイコンから遊んでいるときは、このページではなく、<b>ゲームの上の帯の「記録」</b>から出し入れしてください（このページは、そのアイコンとは別の置き場所です）。</p>
   <p class="env" id="env" role="status"></p>
 
   <section class="box" id="outBox">
     <h2><span class="no">1</span>コードを出す</h2>
-    <p class="desc">いま開いている この画面に入っている記録を、ぜんぶ まとめて コードにします。</p>
+    <p class="desc">いま開いている この画面に入っている記録を コードにします。ふつうは「ぜんぶのゲーム」。ゲームを えらぶと「このゲームだけのコード」になります。</p>
+    <label class="pick" for="outWhich">出す記録</label>
+    <select id="outWhich"><option value="">ぜんぶのゲーム</option></select>
     <div class="row"><button class="btn" id="outBtn" type="button">コードを出す</button></div>
     <ul class="games" id="outList" hidden></ul>
     <p class="msg err" id="outErr" hidden></p>
@@ -110,7 +120,7 @@ footer{margin-top:26px;color:var(--mute);font-size:11.5px;border-top:1px solid v
   <section class="box" id="howBox">
     <h2>iPhone で 記録が消えたように見えるとき</h2>
     <div class="tips">
-      <div class="tip"><b>Safari と ホーム画面のアイコンは、記録が別々</b>同じゲームでも、Safari で開いたときと ホーム画面に追加したアイコンから開いたときでは、記録の置き場所が ちがいます。Safari で「コードを出す」→ アイコンから開いて「コードを入れる」で うつせます。</div>
+      <div class="tip"><b>ホーム画面のアイコンは、アイコンごとに記録が別々</b>ゲームのアイコン・一覧のアイコン・Safari は、それぞれ記録の置き場所が ちがいます。アイコンから開いたゲームの中で「ほかのゲーム」などを押して出た画面も、また別です。うつすときは、もとの方で ゲームの帯の「記録」→「コードを出す」、新しい方で「記録」→「コードを入れる」。</div>
       <div class="tip"><b>プライベートモードでは 記録が残りません</b>Safari のプライベートでは、タブを とじると記録が消えます。ふつうのタブで遊んでください。</div>
       <div class="tip"><b>アプリの中のブラウザ（LINE・Instagram・Claude などのアプリの中）</b>アプリの中で開いたページは、Safari とは記録が別で、消えやすいこともあります。メニューの「Safari で開く」を使ってください。うつしたいときは、アプリの中でコードを出して、Safari で入れます。</div>
       <div class="tip"><b>いちばん 記録が残りやすい遊び方</b>Safari で開いて、共有ボタン →「ホーム画面に追加」。そのアイコンから遊ぶと、記録が残りやすくなります。ときどき「コードを出す」で控えを とっておくと安心です。</div>
@@ -168,20 +178,31 @@ footer{margin-top:26px;color:var(--mute);font-size:11.5px;border-top:1px solid v
   /* ---------- 1 コードを出す ---------- */
   var outCode = '';
   $('outBtn').onclick = function () {
-    msg($('outErr'), ''); show($('outRes'), false); msg($('outOk'), '');
+    msg($('outErr'), ''); show($('outRes'), false); msg($('outOk'), ''); $('outCode').value = ''; outCode = '';
     var list = $('outList'); list.innerHTML = '';
-    var data = R.collect(), groups = R.group(data);
-    if (!groups.length) { msg($('outErr'), 'この開き方には、まだ キュッポ工房のゲームの記録が ありません。'); show(list, false); return; }
+    var data = R.collect(), which = $('outWhich').value, only = which ? [which] : null;
+    var groups = R.group(data).filter(function (x) { return !only || x.game.id === which; });
+    if (!groups.length) { msg($('outErr'), which ? 'このゲームの記録は、この開き方には ありません。' : 'この開き方には、まだ キュッポ工房のゲームの記録が ありません。'); show(list, false); return; }
     groups.forEach(function (x) { list.appendChild(li(x.game.name, '記録 ' + x.keys.length + ' こ（' + size(x.bytes) + '）')); });
     show(list, true);
     $('outBtn').disabled = true;
-    R.encode(data).then(function (code) {
+    R.encode(data, { only: only }).then(function (code) {
       outCode = code;
       $('outCode').value = code;
       show($('outRes'), true);
     }, function () { msg($('outErr'), 'コードを作れませんでした。もう一度ためしてください。'); })
       .then(function () { $('outBtn').disabled = false; });
   };
+  function fillWhich() {
+    var sel = $('outWhich'), keep = sel.value;
+    while (sel.options.length > 1) sel.remove(1);
+    R.group(R.collect()).forEach(function (x) {
+      var o = document.createElement('option'); o.value = x.game.id; o.textContent = x.game.name + ' だけ'; sel.appendChild(o);
+    });
+    sel.value = keep; if (sel.value !== keep) sel.value = '';
+  }
+  fillWhich();
+  $('outWhich').onchange = function () { show($('outRes'), false); show($('outList'), false); msg($('outErr'), ''); };
   $('copyBtn').onclick = function () {
     var ta = $('outCode');
     function done(ok) { msg($('outOk'), ok ? 'コピーしました（' + outCode.length + ' 文字）。' : 'コピーできませんでした。上の文字を長押しして コピーしてください。'); }
@@ -242,6 +263,7 @@ footer{margin-top:26px;color:var(--mute);font-size:11.5px;border-top:1px solid v
       var n = R.apply(pending.keys);
       resetIn();
       msg($('inOk'), '記録を入れました（' + n + ' こ）。ゲームを開きなおすと 反映されます。');
+      fillWhich();
     } catch (e) { msg($('inErr'), (e && e.message) || '入れられませんでした。'); }
     paintUndo();
   };
@@ -253,7 +275,7 @@ footer{margin-top:26px;color:var(--mute);font-size:11.5px;border-top:1px solid v
   $('undoBtn').onclick = function () {
     if (!confirm('コードを入れる前の記録に もどしますか？')) return;
     var n = R.undo();
-    paintUndo();
+    paintUndo(); fillWhich();
     msg($('inOk'), n ? '元に戻しました。ゲームを開きなおすと 反映されます。' : 'もどす記録が ありませんでした。');
   };
   paintUndo();

@@ -144,6 +144,19 @@ async def backup_tests(b):
     if shots:
         await pg.locator('#outBox').scroll_into_view_if_needed()
         await pg.screenshot(path=str(shots / 'backup_out.png'))
+    # このゲームだけのコード
+    opts = await pg.eval_on_selector_all('#outWhich option', 'es=>es.map(e=>e.value)')
+    ok(opts[0] == '' and 'hippari-kyuppo' in opts and 'kyuppoke' in opts and len(opts) == 12, '「出す記録」に ぜんぶ＋この画面にあるゲーム（%d）' % (len(opts) - 1))
+    await pg.select_option('#outWhich', 'hippari-kyuppo'); await pg.click('#outBtn')
+    await pg.wait_for_function("document.getElementById('outCode').value.startsWith('KW1:')")
+    one = await pg.input_value('#outCode')
+    one_keys = await pg.evaluate('c=>KyuppoBrand.records.decode(c).then(r=>Object.keys(r.keys))', one)
+    ok(one_keys == ['hippari.clear'] and await pg.inner_text('#outList') == 'ひっぱりキュッポ\n記録 1 こ（11 文字）', '「このゲームだけのコード」（ひっぱりキュッポ）%s' % one_keys)
+    if shots: await pg.screenshot(path=str(shots / 'backup_onegame.png'))
+    await pg.select_option('#outWhich', ''); await pg.click('#outBtn')
+    await pg.wait_for_function("document.getElementById('outCode').value.startsWith('KW1:')")
+    code = await pg.input_value('#outCode')
+    ok(await pg.evaluate('c=>KyuppoBrand.records.decode(c).then(r=>Object.keys(r.keys).sort())', code) == sorted(SEED), '「ぜんぶのゲーム」に戻せる')
     # ファイルで保存
     async with pg.expect_download() as dl:
         await pg.click('#saveBtn')

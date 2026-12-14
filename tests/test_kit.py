@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """キュッポ工房キット（kit/kyuppo-brand.js）の確かめ。
 使い方: このリポジトリのフォルダで `python3 tests/test_kit.py`（サーバーは自分で立てる）"""
-import functools, http.server, pathlib, socketserver, sys, threading
+import functools, http.server, pathlib, shutil, socketserver, sys, tempfile, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -133,10 +133,19 @@ with sync_playwright() as p:
     pl = pg.evaluate("async()=>{const R=KyuppoBrand.records;const c=await R.encode({'ofuro.x':'1','kyuppo:xfer-id':'z'},{plain:true});const d=await R.decode(c);return [c.slice(0,5),Object.keys(d.keys)]}")
     ok(pl == ['KW1:p', ['ofuro.x']], '圧縮なし（KW1:p）も読める・許可リスト外は入れない %s' % pl)
     bad = pg.evaluate("""async()=>{const R=KyuppoBrand.records, out=[]; const good=await R.encode({'ofuro.x':'1'});
-      for (const t of ['', 'hello', 'KW1:z!!!!', 'KW1:zAAAA', good.slice(0, good.length-6), 'KW2:zabc', 'KQ2-abc', 'KW1:p'+btoa('{"v":1,"k":{"foo":"1"},"n":1}')])
+      for (const t of ['', 'hello', 'KW1:z!!!!', 'KW1:zAAAA', good.slice(0, good.length-6), 'KW2:zabc', 'KQ2-abc', 'KW1:p'+btoa('{"v":1,"g":{"x":{"foo":"1"},"ofuro":{"hippari.a":"1"}},"n":2}'), 'KW1:p'+btoa('{"v":1,"k":{"ofuro.a":"1"},"n":1}')])
         { try { await R.decode(t); out.push('通った'); } catch(e) { out.push(e.code || ('?' + e)); } }
       return out;}""")
-    ok(bad == ['format', 'format', 'broken', 'broken', 'broken', 'version', 'kq', 'empty'], 'こわれたコードは e.code つきのエラー %s' % bad)
+    ok(bad == ['format', 'format', 'broken', 'broken', 'broken', 'version', 'kq', 'empty', 'broken'], 'こわれたコードは e.code つきのエラー %s' % bad)
+    grp = pg.evaluate("""async()=>{const R=KyuppoBrand.records;
+      const src={'atama.v1':'A','ofuro.best':'3','ofuro.cfg':'{}','meiro.save':'M','ichinyan-bowl-cal':'CAL'};
+      const all=await R.encode(src,{plain:true}), one=await R.encode(src,{plain:true,only:['kyuppo-ofuro']});
+      const j=c=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.slice(5).replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0))));
+      const d=await R.decode(one);
+      return [j(all).g, j(all).n, j(one).g, Object.keys(d.keys)];}""")
+    ok(grp[0] == {'atama': {'atama.v1': 'A'}, 'kyuppo-ofuro': {'ofuro.best': '3', 'ofuro.cfg': '{}'}, 'tenohira-meiro': {'meiro.save': 'M'}} and grp[1] == 4,
+       '中身はゲーム id ごと（g:{id:{key:値}}・カレンダーなし）%s' % grp[0])
+    ok(grp[2] == {'kyuppo-ofuro': {'ofuro.best': '3', 'ofuro.cfg': '{}'}} and grp[3] == ['ofuro.best', 'ofuro.cfg'], 'only で そのゲームだけのコード %s' % grp[2])
     ok(not errs, 'エラー 0 %s' % errs)
     ctx.close()
 
@@ -159,7 +168,7 @@ with sync_playwright() as p:
         if expect:
             txt = pg.inner_text('.kyb-hint') if n else ''
             ok(n == 1 and expect in txt, '%s：案内が出る「%s」' % (name, txt.replace('\n', ' ')[:60]))
-            ok(pg.get_attribute('.kyb-hint a', 'href') == BASE + 'backup.html?from=kit-demo', '%s：「くわしく」→ 記録のひきつぎ' % name)
+            ok(pg.get_attribute('.kyb-hint a', 'href') == BASE + 'backup.html?from=kit-demo', '%s：「くわしく」（リンク先は記録のひきつぎ）' % name)
             if name.startswith('保存できない'):
                 pg.screenshot(path=str(SHOTDIR / 'backup_kit_hint.png')) if SHOTDIR.is_dir() else None
             pg.click('.kyb-hint-x'); pg.wait_for_timeout(100)
@@ -187,6 +196,74 @@ with sync_playwright() as p:
     pg.goto(BASE + 'kit/demo.html'); pg.wait_for_selector('.kyb-bar'); pg.wait_for_timeout(200)
     ok(pg.evaluate('window.__persist') == 1, 'navigator.storage.persist() を1回よぶ')
     ctx.close()
+    # 7) ゲームの中の「記録のひきつぎ」パネル（ページを はなれない）。ゲームの手元のコピーに キットを読ませて確かめる
+    GAME = ROOT.parent / 'hippari-kyuppo'
+    if not (GAME / 'index.html').exists():
+        print('（hippari-kyuppo が無いので ゲームの中のパネルは とばす）')
+    else:
+        tmp = pathlib.Path(tempfile.mkdtemp(prefix='kyb-game-'))
+        shutil.copytree(GAME, tmp / 'hippari-kyuppo', ignore=shutil.ignore_patterns('.git', 'tests', 'tools', 'shots', '__pycache__'))
+        gsrv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=str(tmp)))
+        gsrv.daemon_threads = True
+        threading.Thread(target=gsrv.serve_forever, daemon=True).start()
+        GURL = 'http://127.0.0.1:%d/hippari-kyuppo/' % gsrv.server_address[1]
+        KITDIR = ROOT / 'kit'
+        def kit_route(rt):
+            name = rt.request.url.split('/kit/', 1)[1].split('?')[0].split('#')[0]
+            f = (KITDIR / name).resolve()
+            if str(f).startswith(str(KITDIR.resolve())) and f.is_file(): rt.fulfill(path=str(f))
+            else: rt.fulfill(status=404, body='')
+        try:
+            ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, accept_downloads=True)
+            ctx.route('https://kenji111w-tech.github.io/kit/**', kit_route)
+            pg = ctx.new_page(); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e)))
+            seed = {'hippari.clear': '[1,2,3]', 'hippari.best': '{"s":12}', 'ofuro.best': '31', 'atama.v1': '{"v":1}',
+                    'ichinyan-bowl-cal': 'CAL-A', 'otsu4-rpg.save': 'S'}
+            pg.goto(GURL); pg.wait_for_selector('.kyb-bar')
+            pg.evaluate('o=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k])}', seed)
+            pg.reload(); pg.wait_for_selector('.kyb-bar a.kyb-rec')
+            url0 = pg.url
+            pg.click('.kyb-bar a.kyb-rec'); pg.wait_for_selector('.kyb-panel')
+            ok(pg.url == url0, 'ゲーム：「記録」で ページを はなれずに パネルが開く')
+            note = pg.inner_text('.kyb-pnote')
+            ok('ホーム画面のアイコンごとに記録は別々に保存されます。同じゲームはいつも同じアイコンから開いてください' in note, 'パネルに アイコンの説明')
+            if SHOTDIR.is_dir(): pg.screenshot(path=str(SHOTDIR / 'backup_panel.png'))
+            mine_btn = pg.locator('.kyb-pbtn', has_text='ひっぱりキュッポのコード')
+            ok(mine_btn.count() == 1, '「ひっぱりキュッポのコード」ボタン')
+            mine_btn.click(); pg.wait_for_function("document.querySelector('.kyb-panel textarea[readonly]').value.startsWith('KW1:')")
+            one = pg.input_value('.kyb-panel textarea[readonly]')
+            ok(pg.evaluate('c=>KyuppoBrand.records.decode(c).then(r=>Object.keys(r.keys).sort())', one) == ['hippari.best', 'hippari.clear'], 'このゲームのコード＝ひっぱりキュッポの記録だけ')
+            with pg.expect_download() as dl:
+                pg.click('.kyb-pbtn:has-text("ファイルで保存")')
+            ok(dl.value.suggested_filename.startswith('kyuppo-kiroku-hippari-kyuppo-'), 'ファイルで保存（%s）' % dl.value.suggested_filename)
+            if SHOTDIR.is_dir(): pg.screenshot(path=str(SHOTDIR / 'backup_panel_code.png'))
+            pg.click('.kyb-pbtn:has-text("ぜんぶのゲームのコード")')
+            pg.wait_for_function("(o)=>{const v=document.querySelector('.kyb-panel textarea[readonly]').value;return v.startsWith('KW1:')&&v!==o}", arg=one)
+            allc = pg.input_value('.kyb-panel textarea[readonly]')
+            ok(pg.evaluate('c=>KyuppoBrand.records.decode(c).then(r=>Object.keys(r.keys).sort())', allc) == ['atama.v1', 'hippari.best', 'hippari.clear', 'ofuro.best'], 'ぜんぶのゲームのコード（カレンダー・勉強アプリなし）')
+            # 別のアイコンのつもり：消して、入れる
+            pg.evaluate("()=>{localStorage.clear();localStorage.setItem('ichinyan-bowl-cal','CAL-B');localStorage.setItem('hippari.clear','[9]')}")
+            pg.fill('.kyb-panel .kyb-pin', 'こわれた'); pg.click('.kyb-pbtn:has-text("中身を見る")'); pg.wait_for_timeout(200)
+            ok('KW1:' in pg.inner_text('.kyb-panel'), 'パネル：こわれたコードは やさしいエラー')
+            pg.fill('.kyb-panel .kyb-pin', allc); pg.click('.kyb-pbtn:has-text("中身を見る")'); pg.wait_for_selector('.kyb-plist li')
+            items = pg.eval_on_selector_all('.kyb-plist li', 'es=>es.map(e=>e.dataset.game)')
+            ok(items == ['atama', 'kyuppo-ofuro', 'hippari-kyuppo'], 'パネル：入れる前に ゲームごとの中身 %s' % items)
+            if SHOTDIR.is_dir(): pg.screenshot(path=str(SHOTDIR / 'backup_panel_preview.png'))
+            pg.click('.kyb-pbtn:has-text("この記録を入れる")'); pg.wait_for_timeout(200)
+            got = pg.evaluate('(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o})()')
+            ok(all(got.get(k) == seed[k] for k in ['hippari.clear', 'hippari.best', 'ofuro.best', 'atama.v1']) and got.get('ichinyan-bowl-cal') == 'CAL-B' and 'otsu4-rpg.save' not in got,
+               'パネル：入れる → 記録がぴったり同じ・カレンダーはこのまま')
+            ok(pg.locator('.kyb-pbtn:has-text("ゲームを開きなおす")').is_visible() and pg.locator('.kyb-pundo .kyb-pbtn').count() == 1, 'パネル：「ゲームを開きなおす」と「元に戻す」')
+            pg.click('.kyb-pundo .kyb-pbtn'); pg.wait_for_timeout(150)
+            got = pg.evaluate('(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o})()')
+            ok(got == {'ichinyan-bowl-cal': 'CAL-B', 'hippari.clear': '[9]'}, 'パネル：元に戻す %s' % got)
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+            ok(pg.locator('.kyb-panel').count() == 0, 'パネル：Esc でとじる')
+            ok(not errs, 'ゲームの中のパネル エラー 0 %s' % errs)
+            ctx.close()
+        finally:
+            gsrv.shutdown(); gsrv.server_close(); shutil.rmtree(tmp, ignore_errors=True)
     b.close()
 
 print('\n%s（NG %d）' % ('ぜんぶ OK' if not fails else 'NG あり', len(fails)))

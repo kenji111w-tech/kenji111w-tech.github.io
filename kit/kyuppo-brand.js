@@ -6,7 +6,8 @@
  * - ?tutorial=1 で開かれたら KyuppoBrand.onTutorial() を1回呼ぶ（登録が無ければ何もしない）
  * - KyuppoBrand.say("…") でキュッポの小さな吹き出し
  * - 記録の引き継ぎ：KyuppoBrand.records（ゲームごとの保存キーの許可リスト KYUPPO_KEYS と、KW1: コードの出し入れ）。
- *   ページは PORTAL/backup.html「記録のひきつぎ」。帯に「記録」ボタン（入りきらないときは出さない）
+ *   帯の「記録」ボタンで ゲームの中にパネル（KyuppoBrand.openRecords()。ページを はなれない＝ホーム画面のアイコンの記録のまま）。
+ *   一覧側のページは PORTAL/backup.html。「記録」ボタンは帯に入りきらないときは出さない
  * - 記録が消えやすい開き方（保存できない・アプリの中のブラウザ）のときだけ、帯の下に小さな案内を1回
  * - navigator.storage.persist() を静かに1回（使えるときだけ）
  * 外部ライブラリなし。読めなくてもゲームは壊れない（ゲーム側は KyuppoBrand が無くても動くように書く）。 */
@@ -92,7 +93,9 @@
     if (!K.noRecordsLink && !onBackupPage()) {
       var r = el('a', 'kyb-rec', '記録');
       r.href = K.backupUrl();
-      r.setAttribute('aria-label', '記録のひきつぎ（ほかの開き方・端末へ うつす）');
+      r.setAttribute('role', 'button');
+      r.addEventListener('click', function (e) { if (K.openRecords) { e.preventDefault(); K.openRecords(); } });
+      r.setAttribute('aria-label', '記録のひきつぎ（コードを出す・入れる）');
       bar.appendChild(r);
     }
     bar.appendChild(a);
@@ -274,10 +277,16 @@
       return list;
     },
     /* { key: 文字列 } → 'KW1:z…'（圧縮）／'KW1:p…'（圧縮なし） */
+    /* { key: 文字列 } → 'KW1:z…'（圧縮）／'KW1:p…'（圧縮なし）。中身はゲーム id ごと：{ v:1, at, n, g:{ <id>:{ key: 文字列 } } }
+     * opt.only = [ゲーム id …] でそのゲームの分だけ（形は docs/kw1-format.md） */
     encode: function (obj, opt) {
-      var k = {};
-      Object.keys(obj || {}).forEach(function (x) { if (gameOfKey(x) && typeof obj[x] === 'string') k[x] = obj[x]; });
-      var json = JSON.stringify({ v: 1, at: new Date().toISOString(), n: Object.keys(k).length, k: k });
+      var g = {}, n = 0, only = opt && opt.only;
+      Object.keys(obj || {}).sort().forEach(function (x) {
+        var gm = gameOfKey(x);
+        if (!gm || typeof obj[x] !== 'string' || (only && only.indexOf(gm.id) < 0)) return;
+        (g[gm.id] = g[gm.id] || {})[x] = obj[x]; n++;
+      });
+      var json = JSON.stringify({ v: 1, at: new Date().toISOString(), n: n, g: g });
       var bytes = new TextEncoder().encode(json);
       var plain = function () { return FMT + 'p' + b64u(bytes); };
       if (!(opt && opt.plain) && canZip()) {
@@ -305,12 +314,19 @@
         return next.then(function (raw) {
           var o;
           try { o = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw)); } catch (e) { throw err('broken', 'コードがとちゅうで切れているか、こわれています。もう一度、さいごまでコピーしてください。'); }
-          if (!o || typeof o !== 'object' || o.v !== 1 || !o.k || typeof o.k !== 'object' || Array.isArray(o.k)) throw err('broken', 'コードの中身がキュッポ工房の記録の形ではありません。');
-          var keys = {}, dropped = [];
-          Object.keys(o.k).forEach(function (x) {
-            if (gameOfKey(x) && typeof o.k[x] === 'string' && o.k[x].length <= 4000000) keys[x] = o.k[x]; else dropped.push(x);
+          var isObj = function (x) { return !!x && typeof x === 'object' && !Array.isArray(x); };
+          if (!isObj(o) || o.v !== 1 || !isObj(o.g)) throw err('broken', 'コードの中身がキュッポ工房の記録の形ではありません。');
+          var keys = {}, dropped = [], total = 0;
+          Object.keys(o.g).forEach(function (id) {
+            var part = o.g[id];
+            if (!isObj(part)) { dropped.push(id); return; }
+            Object.keys(part).forEach(function (x) {
+              total++;
+              var gm = gameOfKey(x);
+              if (gm && gm.id === id && typeof part[x] === 'string' && part[x].length <= 4000000) keys[x] = part[x]; else dropped.push(x);
+            });
           });
-          if (typeof o.n === 'number' && o.n !== Object.keys(o.k).length) throw err('broken', 'コードの中身が足りません。もう一度、さいごまでコピーしてください。');
+          if (typeof o.n === 'number' && o.n !== total) throw err('broken', 'コードの中身が足りません。もう一度、さいごまでコピーしてください。');
           if (!Object.keys(keys).length) throw err('empty', 'このコードには、入れられるゲームの記録がありません。');
           return { at: typeof o.at === 'string' ? o.at : '', keys: keys, dropped: dropped };
         });
@@ -368,7 +384,7 @@
   };
   var HINT_TEXT = {
     nostorage: '記録が保存されない開き方です。Safariで開いてホーム画面に追加すると記録が残ります',
-    inapp: 'アプリの中のブラウザでは、記録が消えたり別になったりします。Safariで開いてホーム画面に追加すると記録が残ります'
+    inapp: 'アプリの中のブラウザでは記録が消えることがあります。Safariで開いてホーム画面に追加すると記録が残ります'
   };
   var memSeen = {};
   function hintSeen(kind) {
@@ -393,6 +409,7 @@
     if (!onBackupPage()) {
       var a = el('a', 'kyb-hint-link', 'くわしく');
       a.href = K.backupUrl();
+      a.addEventListener('click', function (e) { if (K.openRecords) { e.preventDefault(); if (h.parentNode) h.parentNode.removeChild(h); K.openRecords(); } });
       h.appendChild(a);
     }
     var x = el('button', 'kyb-hint-x', '×');
@@ -403,6 +420,171 @@
     try { if (ui.bar) { var bt = Math.round(ui.bar.getBoundingClientRect().bottom + 6); if (bt > 8 && bt < 200) h.style.top = bt + 'px'; } } catch (e) {}
     D.body.appendChild(h);
   }
+
+  /* ---------- ゲームの中の「記録のひきつぎ」パネル（ページを はなれない） ----------
+   * iPhone のホーム画面のアイコンは、アイコンごとに記録の置き場所が別。アイコンの外（一覧・backup.html）へ行くと
+   * また別の置き場所になるので、ゲームのページの中で 出す・入れる ができるようにする。KyuppoBrand.openRecords() */
+  var ICON_NOTE = 'ホーム画面のアイコンごとに記録は別々に保存されます。同じゲームはいつも同じアイコンから開いてください。アイコンを変えるときは、ここでコードを出して、新しい方で入れてください';
+  K.iconNote = ICON_NOTE;
+  function myGroups() {
+    var id = gameId(), out = [];
+    KEYS.forEach(function (g) { if (g.id === id || (g.games && g.games.indexOf(id) >= 0)) out.push(g.id); });
+    return out;
+  }
+  function gameTitle() {
+    var gs = myGroups(); if (!gs.length) return '';
+    var id = gameId();
+    for (var i = 0; i < KEYS.length; i++) if (KEYS[i].id === id) return KEYS[i].name;
+    return D.title ? String(D.title).split(/[—|｜\-–]/)[0].trim() : 'このゲーム';
+  }
+  function when(iso) {
+    var d = new Date(iso); if (!iso || isNaN(d)) return '';
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function btn(text, cls) { var b = el('button', 'kyb-pbtn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; return b; }
+  function closePanel() {
+    var p = ui.panel; if (!p) return;
+    ui.panel = null;
+    if (p.parentNode) p.parentNode.removeChild(p);
+    D.documentElement.classList.remove('kyb-panel-open');
+    if (ui.panelBack && ui.panelBack.focus) try { ui.panelBack.focus(); } catch (e) {}
+  }
+  K.closeRecords = closePanel;
+  K.openRecords = function () {
+    if (ui.panel || !D.body) return;
+    ui.panelBack = D.activeElement;
+    var mine = myGroups(), title = gameTitle();
+    var bg = ui.panel = el('div', 'kyb-panel-bg');
+    var p = el('div', 'kyb-panel');
+    p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', '記録のひきつぎ');
+    bg.appendChild(p);
+    bg.addEventListener('click', function (e) { if (e.target === bg) closePanel(); });
+    var head = el('div', 'kyb-phead');
+    head.appendChild(el('b', null, '記録のひきつぎ'));
+    var x = btn('×', 'kyb-px'); x.setAttribute('aria-label', 'とじる'); x.onclick = closePanel;
+    head.appendChild(x);
+    p.appendChild(head);
+    var body = el('div', 'kyb-pbody'); p.appendChild(body);
+    var risk = K.storageRisk();
+    if (risk) body.appendChild(el('p', 'kyb-pwarn', HINT_TEXT[risk]));
+    body.appendChild(el('p', 'kyb-pnote', ICON_NOTE));
+
+    /* 出す */
+    body.appendChild(el('h3', null, 'コードを出す'));
+    var outRow = el('div', 'kyb-prow'), outMsg = el('p', 'kyb-pmsg'), outBox = el('div', 'kyb-pout');
+    var bMine = btn((title ? title : 'このゲーム') + 'のコード'), bAll = btn('ぜんぶのゲームのコード', 'kyb-sub');
+    if (!mine.length) bMine.style.display = 'none';
+    outRow.appendChild(bMine); outRow.appendChild(bAll);
+    body.appendChild(outRow);
+    var outTa = el('textarea', 'kyb-pta'); outTa.readOnly = true; outTa.setAttribute('aria-label', '記録のコード');
+    var outBtns = el('div', 'kyb-prow'), bCopy = btn('コピー'), bFile = btn('ファイルで保存', 'kyb-sub');
+    outBtns.appendChild(bCopy); outBtns.appendChild(bFile);
+    outBox.appendChild(outTa); outBox.appendChild(outBtns);
+    outBox.hidden = true; outMsg.hidden = true;
+    body.appendChild(outMsg); body.appendChild(outBox);
+    function say(m, text, bad) { m.textContent = text || ''; m.hidden = !text; m.className = 'kyb-pmsg' + (bad ? ' kyb-bad' : ''); }
+    function makeCode(only) {
+      outBox.hidden = true; outTa.value = '';
+      var data = R.collect(), gs = R.group(data).filter(function (g) { return !only || only.indexOf(g.game.id) >= 0; });
+      if (!gs.length) { say(outMsg, only ? 'このゲームの記録は、まだ ありません。' : 'まだ 記録が ありません。', true); return; }
+      say(outMsg, gs.map(function (g) { return g.game.name; }).join('・') + '（記録 ' + gs.reduce(function (a, g) { return a + g.keys.length; }, 0) + ' こ）');
+      R.encode(data, { only: only }).then(function (code) { outTa.value = code; outBox.hidden = false; outTa.setAttribute('data-only', only ? only.join(',') : ''); },
+        function () { say(outMsg, 'コードを作れませんでした。', true); });
+    }
+    bMine.onclick = function () { makeCode(mine); };
+    bAll.onclick = function () { makeCode(null); };
+    bCopy.onclick = function () {
+      var v = outTa.value;
+      function done(ok) { say(outMsg, ok ? 'コピーしました（' + v.length + ' 文字）。' : 'コピーできませんでした。上の文字を長押しして コピーしてください。', !ok); }
+      function legacy() { try { outTa.focus(); outTa.select(); outTa.setSelectionRange(0, v.length); done(D.execCommand('copy')); } catch (e) { done(false); } }
+      if (W.navigator && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(function () { done(true); }, legacy); else legacy();
+    };
+    bFile.onclick = function () {
+      var d = new Date(), ymd = d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+      var name = 'kyuppo-kiroku-' + (outTa.getAttribute('data-only') ? gameId() + '-' : '') + ymd + '.txt';
+      try {
+        var url = URL.createObjectURL(new Blob(['キュッポ工房 記録のひきつぎコード（' + when(d.toISOString()) + '）\n「記録」→「コードを入れる」に はりつけるか、このファイルを えらんでください。\n\n' + outTa.value + '\n'], { type: 'text/plain;charset=utf-8' }));
+        var a = el('a'); a.href = url; a.download = name; D.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        say(outMsg, 'ファイル（' + name + '）を保存しました。');
+      } catch (e) { say(outMsg, 'ファイルにできませんでした。「コピー」を使ってください。', true); }
+    };
+
+    /* 入れる */
+    body.appendChild(el('h3', null, 'コードを入れる'));
+    var inTa = el('textarea', 'kyb-pta kyb-pin'); inTa.placeholder = 'KW1: で始まるコードを ここに はりつけ'; inTa.setAttribute('aria-label', '入れるコード');
+    inTa.setAttribute('autocapitalize', 'off'); inTa.setAttribute('autocomplete', 'off'); inTa.spellcheck = false;
+    body.appendChild(inTa);
+    var inRow = el('div', 'kyb-prow'), bCheck = btn('中身を見る');
+    var fileLbl = el('label', 'kyb-pbtn kyb-sub kyb-pfile', 'ファイルから読む'), fileIn = el('input');
+    fileIn.type = 'file'; fileIn.accept = '.txt,.json,text/plain,application/json'; fileLbl.appendChild(fileIn);
+    inRow.appendChild(bCheck); inRow.appendChild(fileLbl); body.appendChild(inRow);
+    var inMsg = el('p', 'kyb-pmsg'); inMsg.hidden = true; body.appendChild(inMsg);
+    var pv = el('div', 'kyb-pprev'); pv.hidden = true; body.appendChild(pv);
+    var after = el('div', 'kyb-prow'); after.hidden = true;
+    var bReload = btn('ゲームを開きなおす'); bReload.onclick = function () { try { location.reload(); } catch (e) {} };
+    after.appendChild(bReload); body.appendChild(after);
+    var undoBox = el('div', 'kyb-pundo'); body.appendChild(undoBox);
+    var pending = null;
+    function paintUndo() {
+      undoBox.innerHTML = '';
+      var o = R.undoInfo(); if (!o) return;
+      undoBox.appendChild(el('span', null, (when(o.at) ? when(o.at) + ' に' : '前に') + 'コードを入れる前の記録に もどせます（1回分）。'));
+      var b = btn('元に戻す', 'kyb-sub');
+      b.onclick = function () {
+        var n = R.undo(); paintUndo();
+        say(inMsg, n ? '元に戻しました。「ゲームを開きなおす」で 反映されます。' : 'もどす記録が ありませんでした。', !n);
+        after.hidden = !n;
+      };
+      undoBox.appendChild(b);
+    }
+    function check() {
+      pending = null; pv.hidden = true; pv.innerHTML = ''; after.hidden = true;
+      if (!inTa.value.trim()) { say(inMsg, 'コードを はりつけてください。', true); return; }
+      say(inMsg, '');
+      R.decode(inTa.value).then(function (r) {
+        pending = r;
+        var cur = R.collect(), ul = el('ul', 'kyb-plist');
+        R.group(r.keys).forEach(function (g) {
+          var has = g.keys.some(function (k) { return k in cur; }), same = g.keys.every(function (k) { return cur[k] === r.keys[k]; });
+          var li = el('li', has && !same ? 'kyb-chg' : ''); li.setAttribute('data-game', g.game.id);
+          li.appendChild(el('b', null, g.game.name));
+          li.appendChild(el('span', null, '記録 ' + g.keys.length + ' こ ・ ' + (same ? '今と同じ' : has ? '今の記録は 置きかわります' : 'ここには まだ記録なし')));
+          ul.appendChild(li);
+        });
+        pv.appendChild(el('p', 'kyb-psmall', (r.at ? when(r.at) + ' に出したコード。' : '') + 'ゲームごとに 今の記録が コードの記録に 置きかわります。入れる前の記録は 1回分 とっておきます。'));
+        pv.appendChild(ul);
+        var row = el('div', 'kyb-prow'), bApply = btn('この記録を入れる', 'kyb-red'), bCancel = btn('やめる', 'kyb-sub');
+        bApply.onclick = function () {
+          try {
+            var n = R.apply(pending.keys);
+            pending = null; pv.hidden = true; pv.innerHTML = '';
+            say(inMsg, '記録を入れました（' + n + ' こ）。「ゲームを開きなおす」で 反映されます。');
+            after.hidden = false;
+          } catch (e) { say(inMsg, (e && e.message) || '入れられませんでした。', true); }
+          paintUndo();
+        };
+        bCancel.onclick = function () { pending = null; pv.hidden = true; pv.innerHTML = ''; };
+        row.appendChild(bApply); row.appendChild(bCancel); pv.appendChild(row);
+        pv.hidden = false;
+      }, function (e) { say(inMsg, (e && e.code && e.message) || 'コードを読めませんでした。', true); });
+    }
+    bCheck.onclick = check;
+    fileIn.onchange = function () {
+      var f = fileIn.files && fileIn.files[0]; if (!f) return;
+      if (f.size > 8000000) { say(inMsg, 'ファイルが大きすぎます。', true); return; }
+      var rd = new FileReader();
+      rd.onload = function () { inTa.value = String(rd.result || ''); check(); };
+      rd.onerror = function () { say(inMsg, 'ファイルを読めませんでした。', true); };
+      rd.readAsText(f); fileIn.value = '';
+    };
+    paintUndo();
+    body.appendChild(el('p', 'kyb-psmall', 'キュッポケのカレンダーの予定は うつしません（端末の中だけ）。コードは この端末の中だけで作り、どこにも送りません。'));
+    D.body.appendChild(bg);
+    D.documentElement.classList.add('kyb-panel-open');
+    try { x.focus(); } catch (e) {}
+  };
+  D.addEventListener('keydown', function (e) { if (ui.panel && (e.key === 'Escape' || e.key === 'Esc')) closePanel(); });
 
   /* ---------- 記録を消されにくくする（使えるときだけ・静かに1回） ---------- */
   (function persistOnce() {
