@@ -102,12 +102,12 @@ with sync_playwright() as p:
     # 5) 許可リスト（KYUPPO_KEYS）：ゲームのキーだけ。カレンダー・勉強アプリ・キットの控えは入らない
     ctx, pg, errs = page()
     pg.goto(BASE + 'kit/demo.html'); pg.wait_for_selector('.kyb-bar')
-    yes = ['ichinyan-bowl-save-v3', 'ichinyan-bowl-playlog', 'ichinyan-bowl-wallet', 'meiro.save', 'meiro.settings', 'irokasane_state',
+    yes = ['ichinyan-bowl-save-v3', 'ichinyan-bowl-playlog', 'ichinyan-bowl-wallet', 'meiro.save', 'meiro.settings', 'irokasane_state', 'irokasane_daily',
            'atama.v1', 'tsumiage-tower.v2', 'ippun-shop.v2', 'kotoba-tsunagi.v2', 'puchi-ikusei.v2', 'hima.v1', 'matchbou.v1', 'tashite-ten.v1',
            'suuji-tsunagi.v1', 'ten-puzzle.v1', 'ofuro.best', 'tsumitsumi.stage', 'korokoro.best', 'hippari.clear']
     no = ['ichinyan-bowl-cal', 'ichinyan-bowl-cal-v2', 'kyuppo-calendar-x', 'ichinyan-bowl-ghost', 'kyuppo:xfer-id', 'kyuppo:xfer-used',
           'kyuppo.backup.prev', 'kyuppo.hint', 'otsu4-rpg.save', 'otsu4rpg_save', 'eisei-rpg-v1', 'unkan.save', 'takken-rpg', 'fp3-rpg:s',
-          'denko-lab', 'seibi-lab.v1', 'foo', 'irokasane', 'meiro.', '']
+          'denko-lab', 'seibi-lab.v1', 'foo', 'irokasane', 'irokasane_', 'meiro.', '']
     got = pg.evaluate('([y,n])=>[y.filter(k=>!KyuppoBrand.records.isGameKey(k)), n.filter(k=>KyuppoBrand.records.isGameKey(k))]', [yes, no])
     ok(got == [[], []], '許可リスト：ゲームのキーは入る・カレンダー/勉強アプリ/控えは入らない %s' % got)
     ok(pg.evaluate('window.KYUPPO_KEYS.length') >= 17, 'window.KYUPPO_KEYS がある（%d グループ）' % pg.evaluate('window.KYUPPO_KEYS.length'))

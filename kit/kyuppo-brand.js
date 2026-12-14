@@ -192,7 +192,7 @@
   var KEYS = [
     { id: 'kyuppoke', name: 'キュッポのころりんポケット', prefix: ['ichinyan-bowl-'], skip: ['ichinyan-bowl-ghost'] },
     { id: 'tenohira-meiro', name: '手のひら迷路', keys: ['meiro.save', 'meiro.settings', 'meiro.tut', 'meiro.balls'], prefix: ['meiro.'] },
-    { id: 'iro-kasane', name: 'いろかさね', keys: ['irokasane_state'] },
+    { id: 'iro-kasane', name: 'いろかさね', keys: ['irokasane_state', 'irokasane_daily'], prefix: ['irokasane_'] },
     { id: 'atama', name: 'あたまの たいそう・記憶の部屋・計算ドミノ・一筆書きパズル（4本で共通）', games: ['nou-tore', 'kioku-no-heya', 'keisan-domino', 'hitofude'], keys: ['atama.v1'], prefix: ['atama.'] },
     { id: 'tsumiage-tower', name: 'タワースタック', prefix: ['tsumiage-tower.'] },
     { id: 'ippun-shop', name: '1分酒場', prefix: ['ippun-shop.'] },

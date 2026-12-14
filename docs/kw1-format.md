@@ -44,7 +44,7 @@ KW1:<方式><本体>
 |---|---|---|
 | `kyuppoke` | キュッポのころりんポケット | `ichinyan-bowl-…`（**`ichinyan-bowl-cal` は入れない**、`ichinyan-bowl-ghost` も入れない） |
 | `tenohira-meiro` | 手のひら迷路 | `meiro.save` `meiro.settings` `meiro.tut` `meiro.balls`（`meiro.…`） |
-| `iro-kasane` | いろかさね | `irokasane_state` |
+| `iro-kasane` | いろかさね | `irokasane_state` `irokasane_daily`（`irokasane_…`。`irokasane_daily`＝きょうの1問の 今日の1回の記録） |
 | `atama` | あたまの たいそう・記憶の部屋・計算ドミノ・一筆書きパズル（**4本で1つのキー**） | `atama.v1`（`atama.…`）。中の `games.<id>` などに 4本の記録 |
 | `tsumiage-tower` | タワースタック | `tsumiage-tower.…`（今は `tsumiage-tower.v2`） |
 | `ippun-shop` | 1分酒場 | `ippun-shop.…`（`ippun-shop.v2`） |
@@ -56,7 +56,7 @@ KW1:<方式><本体>
 | `korokoro-gattai` | ころころ合体 | `korokoro.…` |
 | `hippari-kyuppo` | ひっぱりキュッポ | `hippari.…` |
 | `matchbou` | マッチ棒パズル | `matchbou.…`（`matchbou.v1`） |
-| `tashite-ten` | テンスクエア | `tashite-ten.…`（`tashite-ten.v1`） |
+| `tashite-ten` | テンスクエア | `tashite-ten.…`（`tashite-ten.v1`・今日の盤面の今日の1回 `tashite-ten.daily`） |
 | `suuji-tsunagi` | ナンバーパス | `suuji-tsunagi.…`（`suuji-tsunagi.v1`） |
 | `ten-puzzle` | メイクテン | `ten-puzzle.…`（`ten-puzzle.v1`） |
 
