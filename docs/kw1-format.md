@@ -42,7 +42,7 @@ KW1:<方式><本体>
 
 | ゲーム id（`g` の名前） | ゲーム | キー（完全一致 / `頭…`＝その頭で始まるキー） |
 |---|---|---|
-| `kyuppoke` | キュッポのころりんポケット | `ichinyan-bowl-…`（**`ichinyan-bowl-cal` は入れない**、`ichinyan-bowl-ghost` も入れない） |
+| `kyuppoke` | キュッポのころりんポケット | `ichinyan-bowl-…`（**`ichinyan-bowl-cal` は入れない**、`ichinyan-bowl-ghost` も入れない。第3.74版の れんぞくチャレンジのいちばん良い回 `ichinyan-bowl-endless-v1` = `{"v":1,"best":{"s":点,"n":面の数,"hio":回数,"d":"YYYY-MM-DD"},"runs":遊んだ回数,"t":1}` も頭で入る） |
 | `tenohira-meiro` | 手のひら迷路 | `meiro.save` `meiro.settings` `meiro.tut` `meiro.balls`（`meiro.…`） |
 | `iro-kasane` | いろかさね | `irokasane_state` `irokasane_daily`（`irokasane_…`。`irokasane_daily`＝きょうの1問の 今日の1回の記録） |
 | `atama` | あたまの たいそう・記憶の部屋・計算ドミノ・一筆書きパズル（**4本で1つのキー**） | `atama.v1`（`atama.…`）。中の `games.<id>` などに 4本の記録 |

@@ -102,7 +102,7 @@ with sync_playwright() as p:
     # 5) 許可リスト（KYUPPO_KEYS）：ゲームのキーだけ。カレンダー・勉強アプリ・キットの控えは入らない
     ctx, pg, errs = page()
     pg.goto(BASE + 'kit/demo.html'); pg.wait_for_selector('.kyb-bar')
-    yes = ['ichinyan-bowl-save-v3', 'ichinyan-bowl-playlog', 'ichinyan-bowl-wallet', 'meiro.save', 'meiro.settings', 'irokasane_state', 'irokasane_daily',
+    yes = ['ichinyan-bowl-save-v3', 'ichinyan-bowl-playlog', 'ichinyan-bowl-wallet', 'ichinyan-bowl-endless-v1', 'meiro.save', 'meiro.settings', 'irokasane_state', 'irokasane_daily',
            'atama.v1', 'tsumiage-tower.v2', 'ippun-shop.v2', 'kotoba-tsunagi.v2', 'puchi-ikusei.v2', 'hima.v1', 'matchbou.v1', 'tashite-ten.v1',
            'suuji-tsunagi.v1', 'ten-puzzle.v1', 'ofuro.best', 'tsumitsumi.stage', 'korokoro.best', 'hippari.clear']
     no = ['ichinyan-bowl-cal', 'ichinyan-bowl-cal-v2', 'kyuppo-calendar-x', 'ichinyan-bowl-ghost', 'kyuppo:xfer-id', 'kyuppo:xfer-used',
