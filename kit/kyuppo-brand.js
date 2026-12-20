@@ -2,9 +2,10 @@
  * 各ゲームは次の1行を読むだけ：
  *   <script src="https://kenji111w-tech.github.io/kit/kyuppo-brand.js" defer></script>
  * - 上の帯（#other-games-slot があればその中）に 円形マーク＋「キュッポ工房」＋「ほかのゲーム」
- * - 右下に小さな円形の刻印（[data-kyuppo-play] の画面が出ている間・KyuppoBrand.setPlaying(true) の間は隠す）
+ * - 右下に小さな円形の刻印（[data-kyuppo-play] の画面が出ている間・KyuppoBrand.setPlaying(true) の間は隠す）。
+ *   刻印の下（まわり 6px）にボタン・リンクなど押せるものがあれば、左下が空いていれば左下へ、空いていなければ消える（よける）
  * - ?tutorial=1 で開かれたら KyuppoBrand.onTutorial() を1回呼ぶ（登録が無ければ何もしない）
- * - KyuppoBrand.say("…") でキュッポの小さな吹き出し
+ * - KyuppoBrand.say("…") でキュッポの小さな吹き出し（下のボタンにかぶるなら上に。上下ともかぶるなら短く）
  * - 記録の引き継ぎ：KyuppoBrand.records（ゲームごとの保存キーの許可リスト KYUPPO_KEYS と、KW1: コードの出し入れ）。
  *   帯の「記録」ボタンで ゲームの中にパネル（KyuppoBrand.openRecords()。ページを はなれない＝ホーム画面のアイコンの記録のまま）。
  *   一覧側のページは PORTAL/backup.html。「記録」ボタンは帯に入りきらないときは出さない
@@ -16,7 +17,7 @@
   var W = window, D = document;
   var K = W.KyuppoBrand = W.KyuppoBrand || {};
   if (K.ready) return; // 2回読まれても1回だけ
-  K.version = '1.1.0';
+  K.version = '1.2.0';
 
   var PORTAL = 'https://kenji111w-tech.github.io/';
   var BASE = PORTAL + 'kit/';
@@ -135,6 +136,7 @@
     try { W.addEventListener('resize', fitBar); } catch (e) {}
     refresh();
     setInterval(refresh, 400);
+    watchStamp();
     try { showRiskHint(); } catch (e) {}
     if (queued) { var q = queued; queued = null; K.say(q[0], q[1]); }
   }
@@ -163,6 +165,94 @@
     var p = isPlaying();
     D.documentElement.classList.toggle('kyb-playing', p);
     if (ui.stamp) ui.stamp.classList.toggle('kyb-hide', p);
+    if (!p) dodge();
+  }
+
+  /* ---------- 刻印が ボタンに重ならないように（よける） ----------
+   * 刻印のまわり（6px 足した四角）の 4×4 の点で、いちばん上にある要素を調べ（elementFromPoint）、
+   * 押せるもの（button・a・[role=button]・input・select・[onclick]・cursor:pointer など）があれば
+   * 左下が空いていれば左下へ（kyb-left）、空いていなければ消す（kyb-dodge：opacity 0）。刻印はいつも pointer-events:none。
+   * 調べるのは：画面の大きさ・向きの変化、スクロール（中の箱のスクロールも）、DOM の変化のあと（まとめて 1 回・rAF）と 400ms ごとの見回り。
+   * 遊んでいる間（kyb-hide）は調べない。 */
+  var TAP_SEL = 'button,a[href],[role=button],[role=link],[role=tab],[role=checkbox],[role=radio],[role=switch],[role=option],[role=menuitem],' +
+    'input:not([type=hidden]),select,textarea,label,summary,[onclick],[tabindex]:not([tabindex="-1"])';
+  var STAMP_PAD = 6, dodgeState = '';
+  function tappable(e) {
+    if (!e || e === D.body || e === D.documentElement) return false;
+    var t = e.closest ? e.closest(TAP_SEL) : null;
+    if (!t) {
+      // cursor:pointer（親から受けついだものも）。いちばん外の箱（body など）のものは数えない
+      var s = W.getComputedStyle(e);
+      if (!s || s.cursor !== 'pointer') return false;
+      t = e;
+      while (t.parentElement && t.parentElement !== D.body && W.getComputedStyle(t.parentElement).cursor === 'pointer') t = t.parentElement;
+    }
+    if (t === D.body || t === D.documentElement) return false;
+    // 画面の半分より大きいもの（全体をおおう箱・背景の canvas など）は ボタンとして数えない
+    var r = t.getBoundingClientRect(), vw = W.innerWidth || 1, vh = W.innerHeight || 1;
+    return r.width * r.height < vw * vh * 0.5;
+  }
+  /* 四角（left, top, 幅, 高さ）＋まわり 6px の中に 押せるものがあるか。点は 24px より細かく（少なくとも 4×4） */
+  function blockedAt(left, top, w, h) {
+    var vw = D.documentElement.clientWidth || W.innerWidth, vh = W.innerHeight;
+    var x0 = Math.max(0.5, left - STAMP_PAD), x1 = Math.min(vw - 0.5, left + w + STAMP_PAD);
+    var y0 = Math.max(0.5, top - STAMP_PAD), y1 = Math.min(vh - 0.5, top + h + STAMP_PAD);
+    if (x1 <= x0 || y1 <= y0) return false;
+    var nx = Math.min(14, Math.max(4, Math.ceil((x1 - x0) / 24) + 1)), ny = Math.min(14, Math.max(4, Math.ceil((y1 - y0) / 24) + 1));
+    var seen = [];
+    for (var i = 0; i < nx; i++) for (var j = 0; j < ny; j++) {
+      var e = D.elementFromPoint(x0 + (x1 - x0) * i / (nx - 1), y0 + (y1 - y0) * j / (ny - 1));
+      if (!e || seen.indexOf(e) >= 0) continue;
+      seen.push(e);
+      if (tappable(e)) return true;
+    }
+    return false;
+  }
+  function setDodge(st) {
+    if (st === dodgeState || !ui.stamp) return;
+    dodgeState = st;
+    ui.stamp.classList.toggle('kyb-left', st === 'left');
+    ui.stamp.classList.toggle('kyb-dodge', st === 'hide');
+  }
+  function dodge() {
+    var s = ui.stamp;
+    if (!s || !D.elementFromPoint || s.classList.contains('kyb-hide')) return;
+    try {
+      var r = s.getBoundingClientRect(), vw = D.documentElement.clientWidth || W.innerWidth;
+      if (!r.width) return;
+      // 今どちらにいても、右下と左下（左右反対の位置）を計算で出す
+      var gap = dodgeState === 'left' ? r.left : vw - r.right;
+      var right = vw - gap - r.width, left = gap;
+      if (!blockedAt(right, r.top, r.width, r.height)) setDodge('');
+      else if (!blockedAt(left, r.top, r.width, r.height)) setDodge('left');
+      else setDodge('hide');
+    } catch (e) {}
+  }
+  K.dodgeStamp = dodge;
+  var dodgeTimer = 0;
+  function dodgeSoon() {
+    if (dodgeTimer || !ui.stamp) return;
+    dodgeTimer = setTimeout(function () {
+      var raf = W.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+      raf(function () { dodgeTimer = 0; dodge(); });
+    }, 80);
+  }
+  function watchStamp() {
+    if (!ui.stamp) return;
+    try {
+      W.addEventListener('resize', dodgeSoon, { passive: true });
+      W.addEventListener('orientationchange', dodgeSoon, { passive: true });
+      D.addEventListener('scroll', dodgeSoon, { passive: true, capture: true });
+      if (W.visualViewport) W.visualViewport.addEventListener('resize', dodgeSoon);
+    } catch (e) {}
+    try {
+      if (typeof W.MutationObserver !== 'function') return;
+      var mine = function (n) { return n && (ui.stamp.contains(n) || (ui.bubble && ui.bubble.contains(n))); };
+      new MutationObserver(function (list) {
+        if (dodgeTimer) return;
+        for (var i = 0; i < list.length; i++) if (!mine(list[i].target)) { dodgeSoon(); return; }
+      }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'open', 'disabled'] });
+    } catch (e) {}
   }
   K.setPlaying = function (v) { playing = !!v; refresh(); };
   K.isPlaying = isPlaying;
@@ -181,6 +271,14 @@
     if (!text) return;
     b.classList.add('kyb-show');
     var ms = opts.ms || Math.min(6000, 2200 + text.length * 90);
+    // 吹き出しも ボタンに かぶるなら 上下の もう片方へ。どちらも かぶるなら 短く（1.6 秒）
+    try {
+      var top = opts.pos === 'top', hit = function () { var r = b.getBoundingClientRect(); return blockedAt(r.left, r.top, r.width, r.height); };
+      if (hit()) {
+        b.classList.toggle('kyb-top-pos', !top);
+        if (hit()) { b.classList.toggle('kyb-top-pos', top); ms = Math.min(ms, 1600); }
+      }
+    } catch (e) {}
     sayTimer = setTimeout(function () { b.classList.remove('kyb-show'); }, ms);
   };
   K.hush = function () { clearTimeout(sayTimer); if (ui.bubble) ui.bubble.classList.remove('kyb-show'); };

@@ -264,6 +264,74 @@ with sync_playwright() as p:
             ctx.close()
         finally:
             gsrv.shutdown(); gsrv.server_close(); shutil.rmtree(tmp, ignore_errors=True)
+
+    # 6) 刻印が ボタンに重ならない（よける）：右下にボタン → 左下へ／左右とも → 消える／スクロール／DOM の変化／setPlaying／動きを減らす
+    STAMP_PAGE = ('<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="kyuppo-game" content="stamp-test"><style>body{margin:0;font-family:sans-serif}#br{position:fixed;right:0;bottom:0;width:120px;height:50px}'
+        '#bar{position:fixed;left:0;right:0;bottom:0;height:50px;display:none}#bar button{width:50%;height:100%}'
+        '.long{display:none}.long a{display:block;margin:12px 0;height:90px;background:#ddd}.gap{height:1400px}body.scroll .long{display:block}</style></head>'
+        '<body><h1>刻印のテスト</h1><button id="br" hidden onclick="window.hitBR=(window.hitBR||0)+1">右下のボタン</button>'
+        '<div id="bar"><button>左</button><button>右</button></div><div class="long">'
+        + ''.join('<a href="#%d">カード%d</a>' % (i, i) for i in range(1, 11)) +
+        '<div class="gap"></div></div><section id="play" data-kyuppo-play hidden>play</section>'
+        '<script src="kyuppo-brand.js" defer></script></body></html>')
+    STAMP_JS = """()=>{const s=document.querySelector('.kyb-stamp'), r=s.getBoundingClientRect();
+      const hit=[...document.querySelectorAll('button,a')].filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=='none').some(e=>{const q=e.getBoundingClientRect();return q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top});
+      return {left:s.classList.contains('kyb-left'), dodge:s.classList.contains('kyb-dodge'), hide:s.classList.contains('kyb-hide'), op:getComputedStyle(s).opacity, x:Math.round(r.left), hit}}"""
+    def stamp_page(w, h, **kw):
+        ctx = b.new_context(viewport={'width': w, 'height': h}, **kw)
+        pg = ctx.new_page(); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        pg.route(BASE + 'kit/stamp-test.html', lambda r: r.fulfill(status=200, body=STAMP_PAGE, headers={'Content-Type': 'text/html; charset=utf-8'}))
+        pg.goto(BASE + 'kit/stamp-test.html'); pg.wait_for_selector('.kyb-stamp'); pg.wait_for_timeout(500)
+        return ctx, pg, errs
+    for (w, h) in [(390, 700), (568, 320)]:
+        ctx, pg, errs = stamp_page(w, h)
+        tag = '[刻印 %dx%d]' % (w, h)
+        st = pg.evaluate(STAMP_JS)
+        ok(not st['left'] and not st['dodge'] and st['op'] != '0' and st['x'] > w / 2, tag + ' ボタンが無いときは 右下に見える %s' % st)
+        pg.evaluate("document.getElementById('br').hidden=false"); pg.wait_for_timeout(300)   # DOM の変化（400ms の見回りより前）
+        st = pg.evaluate(STAMP_JS)
+        ok(st['left'] and not st['dodge'] and st['op'] != '0' and not st['hit'] and st['x'] < w / 2, tag + ' 右下にボタン → 左下へ（重ならない）%s' % st)
+        pg.mouse.click(w - 20, h - 12)
+        ok(pg.evaluate('window.hitBR') == 1, tag + ' ボタンはそのまま押せる（刻印がじゃましない）')
+        pg.evaluate("document.getElementById('bar').style.display='block'"); pg.wait_for_timeout(600)
+        st = pg.evaluate(STAMP_JS)
+        ok(st['dodge'] and st['op'] == '0', tag + ' 左下もボタン → 消える（opacity 0）%s' % st)
+        ok(pg.evaluate("getComputedStyle(document.querySelector('.kyb-stamp')).pointerEvents") == 'none', tag + ' 刻印は いつも さわれない')
+        pg.evaluate('KyuppoBrand.setPlaying(true)'); pg.wait_for_timeout(50)
+        ok(pg.evaluate(STAMP_JS)['hide'], tag + ' setPlaying(true) で隠す（よけている間も）')
+        pg.evaluate("document.getElementById('bar').style.display='none';document.getElementById('br').hidden=true"); pg.wait_for_timeout(150)
+        pg.evaluate('KyuppoBrand.setPlaying(false)'); pg.wait_for_timeout(450)
+        st = pg.evaluate(STAMP_JS)
+        ok(not st['hide'] and not st['left'] and not st['dodge'] and st['op'] != '0', tag + ' setPlaying(false) → ボタンが無いので 右下にもどる %s' % st)
+        # 長い画面のスクロール：カード（リンク）が下を通る間は消える・空いた所では出る
+        pg.evaluate("document.body.classList.add('scroll')"); pg.wait_for_timeout(450)
+        seen = []
+        for y in range(0, 1400, 70):
+            pg.evaluate('y=>scrollTo(0,y)', y); pg.wait_for_timeout(160)
+            seen.append(pg.evaluate(STAMP_JS))
+        bad = [s for s in seen if s['hit'] and not s['dodge']]
+        ok(not bad and any(s['dodge'] for s in seen), tag + ' スクロール中も カードに重ならない（%d 回中 %d 回 よけた）%s' % (len(seen), sum(1 for s in seen if s['dodge']), bad[:2]))
+        pg.evaluate('scrollTo(0, document.body.scrollHeight)'); pg.wait_for_timeout(300)
+        st = pg.evaluate(STAMP_JS)
+        ok(not st['dodge'] and st['op'] != '0', tag + ' 下の空いた所まで スクロール → 右下に見える %s' % st)
+        ok(not errs, tag + ' エラー 0 %s' % errs)
+        ctx.close()
+    # 吹き出しも 下のボタンに かぶるなら 上へ
+    ctx, pg, errs = stamp_page(390, 700)
+    pg.evaluate("KyuppoBrand.say('ふつう')"); pg.wait_for_timeout(100)
+    ok(not pg.evaluate("document.querySelector('.kyb-say').classList.contains('kyb-top-pos')"), '吹き出し：下にボタンが無ければ 下のまま')
+    pg.evaluate("const e=document.getElementById('bar'); e.style.display='block'; e.style.height='90px'")
+    pg.evaluate("KyuppoBrand.say('ボタンが下にあるよ')"); pg.wait_for_timeout(100)
+    ok(pg.evaluate("document.querySelector('.kyb-say').classList.contains('kyb-top-pos')") and pg.is_visible('.kyb-say.kyb-show'), '吹き出し：下のボタンに かぶるなら 上に出す')
+    ok(not errs, '吹き出し エラー 0 %s' % errs)
+    ctx.close()
+    # 動きを減らす設定：刻印は動き（opacity の変化・移動）をつけない
+    ctx, pg, errs = stamp_page(390, 700, reduced_motion='reduce')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('.kyb-stamp')).transitionDuration") in ('0s', ''), '動きを減らす設定：刻印に transition なし')
+    ctx.close()
     b.close()
 
 print('\n%s（NG %d）' % ('ぜんぶ OK' if not fails else 'NG あり', len(fails)))
