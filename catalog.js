@@ -241,6 +241,32 @@ window.KYUPPO_CATALOG = {
    "image": "img/games/ten-puzzle.webp"
   },
   {
+   "id": "sentaku-biyori",
+   "name": "キュッポのせんたく日和",
+   "genres": [
+    "暇つぶし",
+    "パズル"
+   ],
+   "label": "暇つぶし・物干し 配置パズル",
+   "desc": "朝の 天気予報を 見て、ベランダの 物干しに 洗濯物を ならべ、夕方 5時までに ぜんぶ 乾かす 配置パズル。日ざしと かげ、風、にわか雨を 読んで ほそう。3日分の ステージと、日付で 決まる 今日のせんたく。",
+   "howto": "かごの 洗濯物を ドラッグで ほして スタート。雨の 前は タップで 取りこむ",
+   "url": "https://kenji111w-tech.github.io/sentaku-biyori/",
+   "image": "img/games/sentaku-biyori.webp"
+  },
+  {
+   "id": "sangaku-meguri",
+   "name": "キュッポの算額めぐり",
+   "genres": [
+    "頭の体操",
+    "パズル"
+   ],
+   "label": "頭の体操・さわれる 図形パズル",
+   "desc": "キュッポと 町の 神社を めぐって、絵馬に かかれた 図形の なぞを とく 頭の体操。図の 点を 指で うごかして たしかめ、補助線 1本の ひらめきで 答えを 出そう。全15問（三角形・円・相似）と、みんな 同じ「今日の算額」。5問 とくと 御朱印。",
+   "howto": "黄色い 点を うごかして たしかめる → 補助線を ひく（3本まで）→ 数字キーで 答える",
+   "url": "https://kenji111w-tech.github.io/sangaku-meguri/",
+   "image": "img/games/sangaku-meguri.webp"
+  },
+  {
    "id": "otsu4-rpg",
    "name": "乙4 RPG ～危険物の世界～",
    "genres": [
