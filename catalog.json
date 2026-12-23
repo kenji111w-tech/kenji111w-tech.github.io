@@ -266,6 +266,19 @@
       "image": "img/games/sangaku-meguri.webp"
     },
     {
+      "id": "hirameki-lab",
+      "name": "キュッポのひらめきラボ",
+      "genres": [
+        "頭の体操",
+        "パズル"
+      ],
+      "label": "頭の体操・ひらめきクイズ",
+      "desc": "うそつきは だれ？ 天びんは 何回？ じっくり考えて「あっ！」と ひらめく 頭の体操。論理パズル・数や図形のならび・川わたり・概算など 8分野 169問。答えは どれも きっちり1つで、ヒントと かいせつ つき。みんな 同じ「今日の1問」も。",
+      "howto": "問題を 読んで 考える → えらぶ・数を入れる・順に ならべる →「こたえる」。こまったら ヒント",
+      "url": "https://kenji111w-tech.github.io/hirameki-lab/",
+      "image": "img/games/hirameki-lab.webp"
+    },
+    {
       "id": "otsu4-rpg",
       "name": "乙4 RPG ～危険物の世界～",
       "genres": [

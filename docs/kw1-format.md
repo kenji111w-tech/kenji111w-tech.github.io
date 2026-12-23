@@ -57,6 +57,7 @@ KW1:<方式><本体>
 | `hippari-kyuppo` | ひっぱりキュッポ | `hippari.…` |
 | `sentaku-biyori` | キュッポのせんたく日和 | `sentaku-biyori.…` |
 | `sangaku-meguri` | キュッポの算額めぐり | `sangaku-meguri.…` |
+| `hirameki-lab` | キュッポのひらめきラボ | `hirameki.…`（`hirameki.v1`） |
 | `matchbou` | マッチ棒パズル | `matchbou.…`（`matchbou.v1`） |
 | `tashite-ten` | テンスクエア | `tashite-ten.…`（`tashite-ten.v1`・今日の盤面の今日の1回 `tashite-ten.daily`） |
 | `suuji-tsunagi` | ナンバーパス | `suuji-tsunagi.…`（`suuji-tsunagi.v1`） |

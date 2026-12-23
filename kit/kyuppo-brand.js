@@ -303,6 +303,7 @@
     { id: 'hippari-kyuppo', name: 'ひっぱりキュッポ', prefix: ['hippari.'] },
     { id: 'sentaku-biyori', name: 'キュッポのせんたく日和', prefix: ['sentaku-biyori.'] },
     { id: 'sangaku-meguri', name: 'キュッポの算額めぐり', prefix: ['sangaku-meguri.'] },
+    { id: 'hirameki-lab', name: 'キュッポのひらめきラボ', prefix: ['hirameki.'] },
     { id: 'matchbou', name: 'マッチ棒パズル', prefix: ['matchbou.'] },
     { id: 'tashite-ten', name: 'テンスクエア', prefix: ['tashite-ten.'] },
     { id: 'suuji-tsunagi', name: 'ナンバーパス', prefix: ['suuji-tsunagi.'] },
