@@ -233,7 +233,12 @@ with sync_playwright() as p:
             ok(mine_btn.count() == 1, '「ひっぱりキュッポのコード」ボタン')
             mine_btn.click(); pg.wait_for_function("document.querySelector('.kyb-panel textarea[readonly]').value.startsWith('KW1:')")
             one = pg.input_value('.kyb-panel textarea[readonly]')
-            ok(pg.evaluate('c=>KyuppoBrand.records.decode(c).then(r=>Object.keys(r.keys).sort())', one) == ['hippari.best', 'hippari.clear'], 'このゲームのコード＝ひっぱりキュッポの記録だけ')
+            # ゲームが 開いたときに 自分で書く キー（例：hippari.stagesRev＝ステージ版の しるし）も 記録に ふくまれる。
+            # だから「いま localStorage にある hippari.* ぜんぶ」と ぴったり同じで、ほかのゲーム・カレンダーは 入らないことを たしかめる
+            ls_keys = pg.evaluate('Object.keys(localStorage).sort()')
+            mine_keys = sorted(k for k in ls_keys if k.startswith('hippari.'))
+            got1 = pg.evaluate('c=>KyuppoBrand.records.decode(c).then(r=>Object.keys(r.keys).sort())', one)
+            ok(got1 == mine_keys and {'hippari.best', 'hippari.clear'} <= set(got1), 'このゲームのコード＝ひっぱりキュッポの記録だけ %s' % got1)
             with pg.expect_download() as dl:
                 pg.click('.kyb-pbtn:has-text("ファイルで保存")')
             ok(dl.value.suggested_filename.startswith('kyuppo-kiroku-hippari-kyuppo-'), 'ファイルで保存（%s）' % dl.value.suggested_filename)
@@ -241,7 +246,8 @@ with sync_playwright() as p:
             pg.click('.kyb-pbtn:has-text("ぜんぶのゲームのコード")')
             pg.wait_for_function("(o)=>{const v=document.querySelector('.kyb-panel textarea[readonly]').value;return v.startsWith('KW1:')&&v!==o}", arg=one)
             allc = pg.input_value('.kyb-panel textarea[readonly]')
-            ok(pg.evaluate('c=>KyuppoBrand.records.decode(c).then(r=>Object.keys(r.keys).sort())', allc) == ['atama.v1', 'hippari.best', 'hippari.clear', 'ofuro.best'], 'ぜんぶのゲームのコード（カレンダー・勉強アプリなし）')
+            gotall = pg.evaluate('c=>KyuppoBrand.records.decode(c).then(r=>Object.keys(r.keys).sort())', allc)
+            ok(gotall == sorted(['atama.v1', 'ofuro.best'] + mine_keys), 'ぜんぶのゲームのコード（カレンダー・勉強アプリなし）%s' % gotall)
             # 別のアイコンのつもり：消して、入れる
             pg.evaluate("()=>{localStorage.clear();localStorage.setItem('ichinyan-bowl-cal','CAL-B');localStorage.setItem('hippari.clear','[9]')}")
             pg.fill('.kyb-panel .kyb-pin', 'こわれた'); pg.click('.kyb-pbtn:has-text("中身を見る")'); pg.wait_for_timeout(200)
