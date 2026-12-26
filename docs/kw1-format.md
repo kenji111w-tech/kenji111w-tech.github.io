@@ -62,6 +62,7 @@ KW1:<方式><本体>
 | `tashite-ten` | テンスクエア | `tashite-ten.…`（`tashite-ten.v1`・今日の盤面の今日の1回 `tashite-ten.daily`） |
 | `suuji-tsunagi` | ナンバーパス | `suuji-tsunagi.…`（`suuji-tsunagi.v1`） |
 | `ten-puzzle` | メイクテン | `ten-puzzle.…`（`ten-puzzle.v1`） |
+| `machiawase-kyuppo` | まちあわせキュッポ | `machiawase.…`（`machiawase.v1`） |
 
 **決して入れないキー**（出さない・入れない・消さない）：
 

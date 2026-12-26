@@ -307,7 +307,8 @@
     { id: 'matchbou', name: 'マッチ棒パズル', prefix: ['matchbou.'] },
     { id: 'tashite-ten', name: 'テンスクエア', prefix: ['tashite-ten.'] },
     { id: 'suuji-tsunagi', name: 'ナンバーパス', prefix: ['suuji-tsunagi.'] },
-    { id: 'ten-puzzle', name: 'メイクテン', prefix: ['ten-puzzle.'] }
+    { id: 'ten-puzzle', name: 'メイクテン', prefix: ['ten-puzzle.'] },
+    { id: 'machiawase-kyuppo', name: 'まちあわせキュッポ', prefix: ['machiawase.'] }
   ];
   W.KYUPPO_KEYS = KEYS;
   /* 決して出さないキー：カレンダー（個人の予定）・勉強アプリ・キット自身の控え */

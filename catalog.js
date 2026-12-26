@@ -1,7 +1,7 @@
 // 自動生成：tools/build_catalog.py（catalog.json と同じ内容）。直接は書きかえない
 window.KYUPPO_CATALOG = {
  "version": 1,
- "updated": "2026-12-23",
+ "updated": "2026-12-27",
  "site": {
   "name": "キュッポ工房",
   "nameEn": "KYUPPO WORKS",
@@ -278,6 +278,18 @@ window.KYUPPO_CATALOG = {
    "howto": "問題を 読んで 考える → えらぶ・数を入れる・順に ならべる →「こたえる」。こまったら ヒント",
    "url": "https://kenji111w-tech.github.io/hirameki-lab/",
    "image": "img/games/hirameki-lab.webp"
+  },
+  {
+   "id": "machiawase-kyuppo",
+   "name": "まちあわせキュッポ",
+   "genres": [
+    "パズル"
+   ],
+   "label": "パズル・時間を そろえる 道描き",
+   "desc": "キュッポたちの 道を 指で 描いて、みんな 同じ拍に ゴールへ。のんびりさん・ベンチ・ぬかるみ・細い橋・すべり台で 時間を 合わせ、ぶつからないように。手作り10ステージと 毎日かわる 今日の1問。そろったら 記念写真を アルバムに。",
+   "howto": "キュッポから なぞって 道を 描く → 到着バーで 着く拍を そろえる → ▶ スタート",
+   "url": "https://kenji111w-tech.github.io/machiawase-kyuppo/",
+   "image": "img/games/machiawase-kyuppo.webp"
   },
   {
    "id": "otsu4-rpg",
